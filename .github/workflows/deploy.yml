@@ -30,15 +30,11 @@ jobs:
       - name: Type check
         run: bun run lint
 
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
       - name: Build production bundle
-        env:
-          REPO_NAME: ${{ github.event.repository.name }}
-        run: |
-          if [[ "$REPO_NAME" == *.github.io ]]; then
-            bun run build -- --base=/
-          else
-            bun run build -- --base="/${REPO_NAME}/"
-          fi
+        run: bun run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
