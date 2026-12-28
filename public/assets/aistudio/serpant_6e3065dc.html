@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Pro</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            color: white;
+        }
+        #gameContainer {
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            padding: 20px;
+        }
+        #gameCanvas {
+            border: 3px solid #333;
+            background-color: #0f0f1a;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            max-width: 100%;
+        }
+        #score, #highScore {
+            font-size: 20px;
+            margin: 10px 0;
+            color: #fff;
+        }
+        #controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: #4CAF50;
+            color: white;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+            transform: scale(1.05);
+        }
+        button.active {
+            background-color: #2e7d32;
+            box-shadow: 0 0 10px rgba(46, 125, 50, 0.7);
+        }
+        #gameOver {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(0, 255, 100, 0.5);
+            z-index: 10;
+            border: 2px solid #4CAF50;
+        }
+        #powerupDisplay {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        @media (max-width: 500px) {
+            #gameCanvas {
+                width: 300px;
+                height: 300px;
+            }
+            #score, #highScore {
+                font-size: 16px;
+            }
+            button {
+                padding: 6px 12px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <h1>Snake Pro</h1>
+        <div id="score">Score: 0</div>
+        <div id="highScore">Meilleur Score: 0</div>
+        <div id="controls">
+            <button id="startBtn" onclick="startGame()">Commencer</button>
+            <button id="modeBtn" onclick="toggleMode()">Mode Solo</button>
+            <button id="pauseBtn" onclick="togglePause()">Pause</button>
+        </div>
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <div id="powerupDisplay"></div>
+        <div id="gameOver">
+            <h2>Game Over</h2>
+            <p>Votre score: <span id="finalScore">0</span></p>
+            <p>Meilleur score: <span id="finalHighScore">0</span></p>
+            <button onclick="restartGame()">Rejouer</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score');
+        const highScoreDisplay = document.getElementById('highScore');
+        const gameOverScreen = document.getElementById('gameOver');
+        const finalScoreDisplay = document.getElementById('finalScore');
+        const finalHighScoreDisplay = document.getElementById('finalHighScore');
+        const powerupDisplay = document.getElementById('powerupDisplay');
+        const modeBtn = document.getElementById('modeBtn');
+
+        // Configuration du jeu
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        let snakes = [
+            { body: [{ x: 10, y: 10 }], dx: 0, dy: 0, color: '#4CAF50', score: 0, powerup: null, powerupTime: 0 },
+            { body: [{ x: 15, y: 15 }], dx: 0, dy: 0, color: '#2196F3', score: 0, powerup: null, powerupTime: 0 }
+        ];
+        let foods = [];
+        let obstacles = [];
+        let isMultiplayer = false;
+        let gameSpeed = 100;
+        let gameLoop;
+        let isPaused = false;
+        let isGameRunning = false;
+        let highScore = localStorage.getItem('snakeHighScore') || 0;
+        highScoreDisplay.textContent = `Meilleur Score: ${highScore}`;
+
+        // Sons
+        const sounds = {
+            eat: new Audio('data:audio/wav;base64,UklGRjYAAABXQVZFZm10IBAAAAABAAIARKwAABCxAgAEABAAZGF0YQAAAAA='),
+            powerup: new Audio('data:audio/wav;base64,UklGRlYAAABXQVZFZm10IBAAAAABAAIARKwAABCxAgAEABAAZGF0YQAAAAA='),
+            gameOver: new Audio('data:audio/wav;base64,UklGRlYAAABXQVZFZm10IBAAAAABAAIARKwAABCxAgAEABAAZGF0YQAAAAA=')
+        };
+
+        // Types de nourriture
+        const foodTypes = {
+            normal: { color: 'red', score: 10, effect: null },
+            golden: { color: 'gold', score: 30, effect: 'scoreBoost' },
+            special: { color: 'purple', score: 20, effect: 'speedBoost' },
+            bad: { color: 'brown', score: -15, effect: 'reverse' }
+        };
+
+        // Initialisation du jeu
+        function initGame() {
+            snakes[0] = { body: [{ x: 10, y: 10 }], dx: 0, dy: 0, color: '#4CAF50', score: 0, powerup: null, powerupTime: 0 };
+            snakes[1] = { body: [{ x: 15, y: 15 }], dx: 0, dy: 0, color: '#2196F3', score: 0, powerup: null, powerupTime: 0 };
+            foods = [];
+            obstacles = [];
+            generateFood(5);
+            generateObstacles(5);
+            scoreDisplay.textContent = `Score: ${snakes[0].score}`;
+        }
+
+        // Démarrer le jeu
+        function startGame() {
+            if (isGameRunning) return;
+            isGameRunning = true;
+            initGame();
+            gameLoop = setInterval(updateGame, gameSpeed);
+            document.addEventListener('keydown', handleKeyPress);
+        }
+
+        // Basculer entre modes solo/multi-joueur
+        function toggleMode() {
+            isMultiplayer = !isMultiplayer;
+            modeBtn.textContent = isMultiplayer ? 'Mode Multi' : 'Mode Solo';
+            initGame();
+        }
+
+        // Gestion des touches
+        function handleKeyPress(event) {
+            if (isPaused) return;
+
+            // Touche P pour pause
+            if (event.key === 'p') {
+                togglePause();
+                return;
+            }
+
+            // Contrôles pour le joueur 1 (flèches)
+            if (event.key === 'ArrowLeft' && snakes[0].dx !== 1) {
+                snakes[0].dx = -1;
+                snakes[0].dy = 0;
+            }
+            if (event.key === 'ArrowUp' && snakes[0].dy !== 1) {
+                snakes[0].dx = 0;
+                snakes[0].dy = -1;
+            }
+            if (event.key === 'ArrowRight' && snakes[0].dx !== -1) {
+                snakes[0].dx = 1;
+                snakes[0].dy = 0;
+            }
+            if (event.key === 'ArrowDown' && snakes[0].dy !== -1) {
+                snakes[0].dx = 0;
+                snakes[0].dy = 1;
+            }
+
+            // Contrôles pour le joueur 2 (ZQSD) en mode multi-joueur
+            if (isMultiplayer) {
+                if (event.key === 'a' && snakes[1].dx !== 1) {
+                    snakes[1].dx = -1;
+                    snakes[1].dy = 0;
+                }
+                if (event.key === 'w' && snakes[1].dy !== 1) {
+                    snakes[1].dx = 0;
+                    snakes[1].dy = -1;
+                }
+                if (event.key === 'd' && snakes[1].dx !== -1) {
+                    snakes[1].dx = 1;
+                    snakes[1].dy = 0;
+                }
+                if (event.key === 's' && snakes[1].dy !== -1) {
+                    snakes[1].dx = 0;
+                    snakes[1].dy = 1;
+                }
+            }
+        }
+
+        // Mettre le jeu en pause
+        function togglePause() {
+            if (!isGameRunning) return;
+            isPaused = !isPaused;
+            if (isPaused) {
+                clearInterval(gameLoop);
+            } else {
+                gameLoop = setInterval(updateGame, gameSpeed);
+            }
+        }
+
+        // Générer de la nourriture
+        function generateFood(count = 1) {
+            for (let i = 0; i < count; i++) {
+                const foodTypeKeys = Object.keys(foodTypes);
+                const randomType = foodTypeKeys[Math.floor(Math.random() * foodTypeKeys.length)];
+                
+                const newFood = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount),
+                    type: randomType
+                };
+
+                // Vérifier que la nourriture n'apparaît pas sur un serpent ou un obstacle
+                let validPosition = true;
+                snakes.forEach(snake => {
+                    snake.body.forEach(segment => {
+                        if (segment.x === newFood.x && segment.y === newFood.y) validPosition = false;
+                    });
+                });
+                obstacles.forEach(obs => {
+                    if (obs.x === newFood.x && obs.y === newFood.y) validPosition = false;
+                });
+
+                if (validPosition) {
+                    foods.push(newFood);
+                } else {
+                    i--; // Réessayer
+                }
+            }
+        }
+
+        // Générer des obstacles
+        function generateObstacles(count) {
+            for (let i = 0; i < count; i++) {
+                const newObstacle = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount)
+                };
+
+                // Vérifier que l'obstacle n'apparaît pas sur un serpent ou de la nourriture
+                let validPosition = true;
+                snakes.forEach(snake => {
+                    snake.body.forEach(segment => {
+                        if (segment.x === newObstacle.x && segment.y === newObstacle.y) validPosition = false;
+                    });
+                });
+                foods.forEach(food => {
+                    if (food.x === newObstacle.x && food.y === newObstacle.y) validPosition = false;
+                });
+
+                if (validPosition) {
+                    obstacles.push(newObstacle);
+                } else {
+                    i--; // Réessayer
+                }
+            }
+        }
+
+        // Appliquer les effets des power-ups
+        function applyPowerup(snake, effect) {
+            snake.powerup = effect;
+            snake.powerupTime = Date.now() + 10000; // 10 secondes
+
+            switch (effect) {
+                case 'scoreBoost':
+                    powerupDisplay.textContent = "Score x2!";
+                    break;
+                case 'speedBoost':
+                    powerupDisplay.textContent = "Vitesse ++!";
+                    break;
+                case 'reverse':
+                    powerupDisplay.textContent = "Contrôles inversés!";
+                    break;
+                case 'invincible':
+                    powerupDisplay.textContent = "Invincible!";
+                    break;
+            }
+
+            powerupDisplay.style.display = 'block';
+            powerupDisplay.style.color = snake.color;
+            setTimeout(() => {
+                powerupDisplay.style.display = 'none';
+                snake.powerup = null;
+            }, 10000);
+        }
+
+        // Mettre à jour le jeu
+        function updateGame() {
+            if (isPaused) return;
+
+            // Effacer le canvas
+            ctx.fillStyle = '#0f0f1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Dessiner la grille
+            drawGrid();
+
+            // Mettre à jour et dessiner chaque serpent
+            snakes.forEach((snake, index) => {
+                if ((index === 1 && !isMultiplayer) || snake.body.length === 0) return;
+
+                // Déplacer le serpent (avec gestion des power-ups)
+                let moveX = snake.dx;
+                let moveY = snake.dy;
+
+                if (snake.powerup === 'reverse') {
+                    moveX *= -1;
+                    moveY *= -1;
+                }
+
+                const head = { 
+                    x: snake.body[0].x + moveX, 
+                    y: snake.body[0].y + moveY 
+                };
+                snake.body.unshift(head);
+
+                // Vérifier si le serpent mange de la nourriture
+                let ateFood = false;
+                for (let i = foods.length - 1; i >= 0; i--) {
+                    if (head.x === foods[i].x && head.y === foods[i].y) {
+                        const foodType = foodTypes[foods[i].type];
+                        snake.score += foodType.score;
+                        
+                        if (foodType.effect) {
+                            applyPowerup(snake, foodType.effect);
+                            sounds.powerup.play();
+                        } else {
+                            sounds.eat.play();
+                        }
+
+                        foods.splice(i, 1);
+                        ateFood = true;
+                        generateFood(1);
+                        break;
+                    }
+                }
+
+                if (!ateFood) {
+                    snake.body.pop();
+                }
+
+                // Vérifier les collisions
+                if (
+                    head.x < 0 || head.x >= tileCount || 
+                    head.y < 0 || head.y >= tileCount || 
+                    checkCollision(snake, index) ||
+                    checkObstacleCollision(head)
+                ) {
+                    if (snake.powerup !== 'invincible') {
+                        if (isMultiplayer) {
+                            // En mode multi, le serpent meurt mais le jeu continue
+                            snake.body = [];
+                        } else {
+                            endGame();
+                        }
+                    }
+                }
+
+                // Dessiner le serpent
+                drawSnake(snake);
+            });
+
+            // Mettre à jour le score
+            scoreDisplay.textContent = `Score: ${snakes[0].score}`;
+            if (isMultiplayer) {
+                scoreDisplay.textContent += ` | Joueur 2: ${snakes[1].score}`;
+            }
+
+            // Dessiner la nourriture
+            drawFood();
+
+            // Dessiner les obstacles
+            drawObstacles();
+
+            // Vérifier si tous les serpents sont morts en mode multi
+            if (isMultiplayer) {
+                const aliveSnakes = snakes.filter(s => s.body.length > 0);
+                if (aliveSnakes.length <= 1) {
+                    setTimeout(() => {
+                        endGame();
+                    }, 500);
+                }
+            }
+        }
+
+        // Dessiner la grille
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 0.5;
+            for (let x = 0; x <= canvas.width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= canvas.height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        // Dessiner un serpent
+        function drawSnake(snake) {
+            snake.body.forEach((segment, index) => {
+                // Tête du serpent
+                if (index === 0) {
+                    ctx.fillStyle = snake.powerup ? 'white' : snake.color;
+                    ctx.shadowColor = snake.color;
+                    ctx.shadowBlur = 15;
+                } else {
+                    // Corps du serpent avec dégradé de couleur
+                    const alpha = 0.7 - (index / snake.body.length * 0.5);
+                    ctx.fillStyle = `${snake.color}${Math.floor(alpha * 255).toString(16).padStart(2, '0')}`;
+                    ctx.shadowBlur = 5;
+                }
+
+                ctx.beginPath();
+                const radius = gridSize / 2 - 2;
+                ctx.arc(
+                    segment.x * gridSize + gridSize / 2,
+                    segment.y * gridSize + gridSize / 2,
+                    radius,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+        }
+
+        // Dessiner la nourriture
+        function drawFood() {
+            foods.forEach(food => {
+                const foodType = foodTypes[food.type];
+                ctx.fillStyle = foodType.color;
+                
+                // Animation de pulsation
+                const pulse = Math.sin(Date.now() / 200) * 2 + gridSize - 6;
+                ctx.beginPath();
+                ctx.arc(
+                    food.x * gridSize + gridSize / 2,
+                    food.y * gridSize + gridSize / 2,
+                    pulse / 2,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+
+                // Effet de brillance pour la nourriture spéciale
+                if (food.type !== 'normal') {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.beginPath();
+                    ctx.arc(
+                        food.x * gridSize + gridSize / 2 - 3,
+                        food.y * gridSize + gridSize / 2 - 3,
+                        pulse / 6,
+                        0,
+                        Math.PI * 2
+                    );
+                    ctx.fill();
+                }
+            });
+        }
+
+        // Dessiner les obstacles
+        function drawObstacles() {
+            ctx.fillStyle = '#555';
+            obstacles.forEach(obs => {
+                ctx.beginPath();
+                ctx.arc(
+                    obs.x * gridSize + gridSize / 2,
+                    obs.y * gridSize + gridSize / 2,
+                    gridSize / 2 - 2,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+                
+                // Effet de texture
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(obs.x * gridSize + 5, obs.y * gridSize + 5);
+                ctx.lineTo(obs.x * gridSize + gridSize - 5, obs.y * gridSize + gridSize - 5);
+                ctx.moveTo(obs.x * gridSize + gridSize - 5, obs.y * gridSize + 5);
+                ctx.lineTo(obs.x * gridSize + 5, obs.y * gridSize + gridSize - 5);
+                ctx.stroke();
+            });
+        }
+
+        // Vérifier les collisions
+        function checkCollision(snake, snakeIndex) {
+            const head = snake.body[0];
+            
+            // Collision avec son propre corps
+            for (let i = 1; i < snake.body.length; i++) {
+                if (head.x === snake.body[i].x && head.y === snake.body[i].y) {
+                    return true;
+                }
+            }
+            
+            // Collision avec d'autres serpents en mode multi
+            if (isMultiplayer) {
+                for (let i = 0; i < snakes.length; i++) {
+                    if (i !== snakeIndex) {
+                        for (let j = 0; j < snakes[i].body.length; j++) {
+                            if (head.x === snakes[i].body[j].x && head.y === snakes[i].body[j].y) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            
+            return false;
+        }
+
+        // Vérifier les collisions avec les obstacles
+        function checkObstacleCollision(head) {
+            for (let i = 0; i < obstacles.length; i++) {
+                if (head.x === obstacles[i].x && head.y === obstacles[i].y) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Fin du jeu
+        function endGame() {
+            clearInterval(gameLoop);
+            sounds.gameOver.play();
+            
+            // Mettre à jour le meilleur score
+            const playerScore = snakes[0].score;
+            if (playerScore > highScore) {
+                highScore = playerScore;
+                localStorage.setItem('snakeHighScore', highScore);
+                highScoreDisplay.textContent = `Meilleur Score: ${highScore}`;
+            }
+            
+            finalScoreDisplay.textContent = playerScore;
+            finalHighScoreDisplay.textContent = highScore;
+            gameOverScreen.style.display = 'block';
+            isGameRunning = false;
+        }
+
+        // Redémarrer le jeu
+        function restartGame() {
+            gameOverScreen.style.display = 'none';
+            isPaused = false;
+            startGame();
+        }
+
+        // Instructions au chargement
+        alert("Bienvenue dans Snake Pro!\n\nContrôles:\n- Joueur 1: Flèches directionnelles\n- Joueur 2 (mode multi): ZQSD\n- P: Pause\n\nNourritures spéciales:\n- Rouge: Normale (+10)\n- Or: Bonus de score (+30)\n- Violet: Vitesse augmentée\n- Marron: Contrôles inversés");
+    </script>
+</body>
+</html>

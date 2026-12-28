@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercice 2</title>
+    <style>
+        .cacher { display: none; }
+        .afficher { display: block; }
+    </style>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <input type="button" value="Voir plus de détails" onclick="voirDetail()"/>
+    <p>Article 1: ….</p>
+    <div align="right">
+        <a id="lien" href="#" onclick="visibiliteSuite()">Cacher la suite</a>
+    </div>
+    <div>
+        <p>Article 2…..</p>
+        <p>Article 3: ….</p>
+        <p>Article 4: ….</p>
+        <p>Article 5: ….</p>
+        <p>Article 6: ….</p>
+        <p>Article 7: ….</p>
+    </div>
+    <script >
+        window.onload = function() {
+    charger();
+};
+
+function voirDetail() {
+    const paragraphs = document.querySelectorAll('div > p');
+    paragraphs.forEach(paragraph => {
+        const link = document.createElement('a');
+        link.href = "detail.htm";
+        link.textContent = " voir détail";
+        paragraph.appendChild(link);
+    });
+}
+
+function charger() {
+    const firstParagraph = document.querySelector('div > p:first-of-type');
+    const title = document.createElement('h1');
+    title.textContent = "DC2021";
+    title.style.textAlign = "center";
+    firstParagraph.parentNode.insertBefore(title, firstParagraph);
+}
+
+function visibiliteSuite() {
+    const link = document.getElementById('lien');
+    const paragraphs = document.querySelectorAll('div > p:not(:first-of-type)');
+
+    if (link.textContent === "Cacher la suite") {
+        paragraphs.forEach(p => p.classList.add('cacher'));
+        link.textContent = "Lire la suite";
+    } else {
+        paragraphs.forEach(p => p.classList.remove('cacher'));
+        link.textContent = "Cacher la suite";
+    }
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Pomodoro Timer Pro</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root { --bg-color: #f0f0f0; --text-color: #000; --button-bg: #013bfa; --task-bg: #ffffff; }
+    body.dark { --bg-color: #1e1e1e; --text-color: #f0f0f0; --button-bg: #333; --task-bg: #2d2d2d; }
+    body { background-color: var(--bg-color); color: var(--text-color); transition: 0.3s; font-family: 'Poppins', sans-serif; }
+    
+    .timer-wrapper { position: relative; width: 250px; height: 250px; margin: 20px auto; }
+    .circle-progress { transition: stroke-dashoffset 1s linear; stroke: var(--button-bg); stroke-width: 8; fill: none; transform: rotate(-90deg); transform-origin: center; }
+    .timer-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 48px; font-weight: bold; }
+    
+    .card-custom { background: var(--task-bg); padding: 20px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+
+<div class="container mt-5">
+  <div class="text-center">
+    <h1>Pomodoro Timer</h1>
+    
+    <div class="timer-wrapper">
+      <svg width="250" height="250">
+        <circle cx="125" cy="125" r="115" stroke="#ddd" stroke-width="8" fill="none"/>
+        <circle id="progress-circle" class="circle-progress" cx="125" cy="125" r="115" stroke-dasharray="722" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-text" id="timer">25:00</div>
+    </div>
+
+    <div class="controls mb-4">
+      <button id="start">Démarrer</button>
+      <button id="reset">Réinitialiser</button>
+      <button id="toggle-theme">Thème</button>
+    </div>
+  </div>
+
+  <div class="card-custom">
+    <h3>Progrès Hebdomadaire</h3>
+    <canvas id="weeklyChart" height="100"></canvas>
+  </div>
+</div>
+
+<script>
+  let currentTime = 1500, fullTime = 1500, interval = null, isRunning = false;
+  const circle = document.getElementById('progress-circle');
+  const circumference = 2 * Math.PI * 115;
+  const timerDisplay = document.getElementById("timer");
+
+  // Graphique
+  const ctx = document.getElementById('weeklyChart').getContext('2d');
+  const chart = new Chart(ctx, {
+    type: 'bar',
+    data: { 
+      labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], 
+      datasets: [{ label: 'Sessions', data: JSON.parse(localStorage.getItem('stats') || '[0,0,0,0,0,0,0]'), backgroundColor: '#013bfa' }] 
+    }
+  });
+
+  function updateDisplay() {
+    const m = Math.floor(currentTime / 60), s = currentTime % 60;
+    timerDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    circle.style.strokeDashoffset = circumference - (currentTime / fullTime) * circumference;
+  }
+
+  function completeSession() {
+    let stats = JSON.parse(localStorage.getItem('stats') || '[0,0,0,0,0,0,0]');
+    stats[new Date().getDay() === 0 ? 6 : new Date().getDay() - 1]++;
+    localStorage.setItem('stats', JSON.stringify(stats));
+    chart.data.datasets[0].data = stats;
+    chart.update();
+    if (Notification.permission === "granted") new Notification("Pomodoro terminé !");
+  }
+
+  document.getElementById("start").onclick = () => {
+    if (isRunning) { clearInterval(interval); isRunning = false; return; }
+    isRunning = true;
+    interval = setInterval(() => {
+      if (currentTime > 0) { currentTime--; updateDisplay(); }
+      else { clearInterval(interval); isRunning = false; completeSession(); }
+    }, 1000);
+  };
+
+  document.getElementById("toggle-theme").onclick = () => document.body.classList.toggle("dark");
+  if (Notification.permission !== "granted") Notification.requestPermission();
+  updateDisplay();
+</script>
+</body>
+</html>

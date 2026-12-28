@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculatrice avec boutons</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f1f1f1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .calculatrice {
+      background: #fff;
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      width: 300px;
+    }
+
+    #ecran {
+      width: 100%;
+      height: 50px;
+      font-size: 24px;
+      text-align: right;
+      padding: 5px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .boutons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      padding: 20px;
+      font-size: 18px;
+      border: none;
+      background-color: #eee;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #ddd;
+    }
+
+    .operateur {
+      background-color: #f0b400;
+      color: white;
+    }
+
+    .egal {
+      background-color: #28a745;
+      color: white;
+      grid-column: span 2;
+    }
+
+    .clear {
+      background-color: #dc3545;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculatrice">
+    <input type="text" id="ecran" readonly>
+    <div class="boutons">
+      <button onclick="ajouter('7')">7</button>
+      <button onclick="ajouter('8')">8</button>
+      <button onclick="ajouter('9')">9</button>
+      <button class="operateur" onclick="ajouter('/')">/</button>
+
+      <button onclick="ajouter('4')">4</button>
+      <button onclick="ajouter('5')">5</button>
+      <button onclick="ajouter('6')">6</button>
+      <button class="operateur" onclick="ajouter('*')">*</button>
+
+      <button onclick="ajouter('1')">1</button>
+      <button onclick="ajouter('2')">2</button>
+      <button onclick="ajouter('3')">3</button>
+      <button class="operateur" onclick="ajouter('-')">-</button>
+
+      <button onclick="ajouter('0')">0</button>
+      <button onclick="ajouter('.')">.</button>
+      <button class="egal" onclick="calculer()">=</button>
+      <button class="operateur" onclick="ajouter('+')">+</button>
+
+      <button class="clear" onclick="reset()">C</button>
+    </div>
+  </div>
+
+  <script>
+    function ajouter(valeur) {
+      document.getElementById("ecran").value += valeur;
+    }
+
+    function safeCalc(expr) {
+      const s = String(expr || "").replace(/\s+/g, "");
+      if (!s || !/^[0-9+\-*/.()]+$/.test(s)) throw new Error("Invalid");
+      let i = 0;
+      const parseExpr = () => {
+        let v = parseTerm();
+        while (i < s.length && (s[i] === "+" || s[i] === "-")) {
+          const op = s[i++];
+          const r = parseTerm();
+          v = op === "+" ? v + r : v - r;
+        }
+        return v;
+      };
+      const parseTerm = () => {
+        let v = parseFactor();
+        while (i < s.length && (s[i] === "*" || s[i] === "/")) {
+          const op = s[i++];
+          const r = parseFactor();
+          if (op === "/" && r === 0) throw new Error("Div0");
+          v = op === "*" ? v * r : v / r;
+        }
+        return v;
+      };
+      const parseFactor = () => {
+        if (s[i] === "+" || s[i] === "-") return (s[i++] === "-" ? -1 : 1) * parseFactor();
+        if (s[i] === "(") {
+          i++;
+          const v = parseExpr();
+          if (s[i] !== ")") throw new Error("Paren");
+          i++;
+          return v;
+        }
+        const start = i;
+        while (i < s.length && /[0-9.]/.test(s[i])) i++;
+        if (start === i) throw new Error("Num");
+        const n = Number(s.slice(start, i));
+        if (!Number.isFinite(n)) throw new Error("NaN");
+        return n;
+      };
+      const res = parseExpr();
+      if (i !== s.length || !Number.isFinite(res)) throw new Error("Syntax");
+      return Number(res.toFixed(6));
+    }
+
+    function calculer() {
+      try {
+        const resultat = safeCalc(document.getElementById("ecran").value);
+        document.getElementById("ecran").value = resultat;
+      } catch (e) {
+        document.getElementById("ecran").value = "Erreur";
+      }
+    }
+
+    function reset() {
+      document.getElementById("ecran").value = "";
+    }
+  </script>
+
+</body>
+</html>

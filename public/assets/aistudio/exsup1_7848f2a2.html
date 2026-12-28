@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Manipulation DOM</title>
+</head>
+<body>
+
+  <div id="d">
+    C’est un essai de manipulation des objets avec DOM. Il contient 
+    des <span>divisions</span><strong> en gras </strong>et une image 
+    <img alt="photo" src="photo.jpg" height="100px" width="200px" /> 
+  </div>
+
+  <script>
+    document.addEventListener("click", changerContenu);
+
+    function changerContenu() {
+      const div = document.getElementById("d");
+
+      let compteurTextes = 0;
+      for (let i = 0; i < div.childNodes.length; i++) {
+        let node = div.childNodes[i];
+        if (node.nodeType === Node.TEXT_NODE) {
+          compteurTextes++;
+          if (compteurTextes === 2) {
+            node.nodeValue = "divisions, des liens et des titres";
+            break;
+          }
+        }
+      }
+
+      const img = div.querySelector("img");
+      img.height += 10;
+      img.width += 10;
+
+      const span = div.querySelector("span");
+      const italic = document.createElement("i");
+      italic.textContent = " en italique et ";
+      span.parentNode.insertBefore(italic, span.nextSibling);
+
+      const lien = document.createElement("a");
+      lien.href = "correction.html";
+      lien.textContent = "Corrigé";
+      lien.style.display = "block";
+      div.appendChild(lien);
+
+      document.removeEventListener("click", changerContenu);
+    }
+  </script>
+
+</body>
+</html>

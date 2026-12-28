@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Générateur de Photos Intelligent</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* [Vos styles CSS existants restent exactement les mêmes] */
+    :root {
+      --primary: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary: #3f37c9;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --gray: #6c757d;
+      --success: #4cc9f0;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f2f5;
+      color: var(--dark);
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 800px;
+      transition: all 0.3s ease;
+    }
+    h1 {
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+      text-align: center;
+      font-weight: 700;
+    }
+    .description {
+      color: var(--gray);
+      margin-bottom: 2rem;
+      text-align: center;
+      font-size: 1rem;
+    }
+    .input-group {
+      display: flex;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    input[type="text"], input[type="file"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 15px;
+      font-size: 1rem;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+    input[type="text"]:focus, input[type="file"]:focus {
+      border-color: var(--primary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+    .file-input-container {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .file-input-label {
+      display: block;
+      padding: 12px 15px;
+      background: white;
+      border: 2px dashed #e9ecef;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .file-input-label:hover {
+      border-color: var(--primary);
+      background: #f8f9fa;
+    }
+    .file-input-label i {
+      margin-right: 8px;
+      color: var(--primary);
+    }
+    input[type="file"] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    button:hover {
+      background-color: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    button:disabled {
+      background-color: var(--gray);
+      cursor: not-allowed;
+    }
+    .voice-btn {
+      background-color: var(--secondary);
+      padding: 12px;
+      border-radius: 8px;
+    }
+    .voice-btn:hover {
+      background-color: #3a0ca3;
+    }
+    .result-container {
+      margin-top: 2rem;
+      display: none;
+    }
+    .image-container {
+      position: relative;
+      margin-bottom: 1.5rem;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      background: #f8f9fa;
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #photo {
+      max-width: 100%;
+      max-height: 500px;
+      display: block;
+      transition: opacity 0.3s;
+    }
+    .loading {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.8);
+      z-index: 10;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(67, 97, 238, 0.1);
+      border-radius: 50%;
+      border-top-color: var(--primary);
+      animation: spin 1s ease-in-out infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      padding: 10px 15px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background-color: #f1f3f5;
+      color: var(--dark);
+    }
+    .action-btn:hover {
+      background-color: #e9ecef;
+    }
+    .action-btn i {
+      margin-right: 5px;
+    }
+    .error-message {
+      color: #e63946;
+      text-align: center;
+      margin-top: 1rem;
+      font-weight: 500;
+    }
+    .success-message {
+      color: var(--success);
+      text-align: center;
+      margin-top: 1rem;
+      font-weight: 500;
+    }
+    @media (max-width: 768px) {
+      .container { padding: 1.5rem; }
+      h1 { font-size: 1.5rem; }
+      .input-group { flex-direction: column; }
+      button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1><i class="fas fa-camera-retro"></i> Générateur de Photos Intelligent</h1>
+    <p class="description">Générez des images à partir de mots-clés ou importez vos propres photos pour les modifier</p>
+    <div class="input-group">
+      <input type="text" id="keyword" placeholder="Ex : nature, chien, ville..." autocomplete="off">
+      <button class="voice-btn" id="voiceBtn" title="Recherche vocale"><i class="fas fa-microphone"></i></button>
+    </div>
+    <div class="file-input-container">
+      <label class="file-input-label" for="fileInput"><i class="fas fa-cloud-upload-alt"></i><span id="fileLabelText">Choisir un fichier ou glisser-déposer</span></label>
+      <input type="file" id="fileInput" accept="image/*">
+    </div>
+    <div class="input-group">
+      <button onclick="genererPhoto()" id="generateBtn"><i class="fas fa-magic"></i> Générer</button>
+    </div>
+    <div class="result-container" id="resultContainer">
+      <div class="image-container">
+        <img id="photo" src="" alt="Image générée">
+        <div class="loading" id="loading" style="display: none;">
+          <div class="spinner"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="action-btn" onclick="speakDescription()"><i class="fas fa-volume-up"></i> Lire la description</button>
+        <button class="action-btn" onclick="downloadImage()"><i class="fas fa-download"></i> Télécharger</button>
+        <button class="action-btn" onclick="shareImage()"><i class="fas fa-share-alt"></i> Partager</button>
+      </div>
+      <p class="error-message" id="errorMessage"></p>
+      <p class="success-message" id="successMessage"></p>
+    </div>
+  </div>
+
+  <script>
+    // Configuration de l'application
+    const AppConfig = {
+      API_KEY: "", // Configure via a server-side proxy environment variable (never commit keys to GitHub)
+      API_URL: "https://api.together.xyz/v1/images/generations",
+      MODEL: "stability-ai/sdxl",
+      DEFAULT_IMAGE_SIZE: { width: 1024, height: 1024 }
+    };
+
+    // Éléments DOM
+    const DOM = {
+      keywordInput: document.getElementById("keyword"),
+      voiceBtn: document.getElementById("voiceBtn"),
+      fileInput: document.getElementById("fileInput"),
+      fileLabelText: document.getElementById("fileLabelText"),
+      generateBtn: document.getElementById("generateBtn"),
+      resultContainer: document.getElementById("resultContainer"),
+      photo: document.getElementById("photo"),
+      loading: document.getElementById("loading"),
+      errorMessage: document.getElementById("errorMessage"),
+      successMessage: document.getElementById("successMessage"),
+      fileInputLabel: document.querySelector('.file-input-label')
+    };
+
+    // État de l'application
+    const AppState = {
+      selectedFile: null,
+      isListening: false,
+      recognition: null,
+      currentImageUrl: null
+    };
+
+    // Initialisation
+    function init() {
+      if (!AppConfig.API_KEY) {
+        showMessage("Erreur: Aucune clé API configurée", 'error');
+        DOM.generateBtn.disabled = true;
+        return;
+      }
+
+      setupVoiceRecognition();
+      setupDragAndDrop();
+      setupEventListeners();
+    }
+
+    function setupVoiceRecognition() {
+      if ('webkitSpeechRecognition' in window) {
+        AppState.recognition = new webkitSpeechRecognition();
+        AppState.recognition.continuous = false;
+        AppState.recognition.interimResults = false;
+        AppState.recognition.lang = 'fr-FR';
+        
+        AppState.recognition.onstart = () => {
+          AppState.isListening = true;
+          DOM.voiceBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+          DOM.voiceBtn.style.backgroundColor = '#e63946';
+          showMessage("Parlez maintenant...", 'success');
+        };
+        
+        AppState.recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          DOM.keywordInput.value = transcript;
+          AppState.isListening = false;
+          resetVoiceUI();
+          showMessage("Reconnaissance vocale terminée", 'success');
+        };
+        
+        AppState.recognition.onerror = (event) => {
+          AppState.isListening = false;
+          resetVoiceUI();
+          showMessage("Erreur de reconnaissance: " + event.error, 'error');
+        };
+        
+        AppState.recognition.onend = () => {
+          if (AppState.isListening) {
+            AppState.isListening = false;
+            resetVoiceUI();
+          }
+        };
+      } else {
+        DOM.voiceBtn.style.display = 'none';
+        showMessage("Reconnaissance vocale non supportée", 'error');
+      }
+    }
+
+    function resetVoiceUI() {
+      DOM.voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      DOM.voiceBtn.style.backgroundColor = '';
+    }
+
+    function setupDragAndDrop() {
+      document.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        DOM.fileInputLabel.style.borderColor = getComputedStyle(document.documentElement).getPropertyValue('--primary');
+        DOM.fileInputLabel.style.backgroundColor = '#f0f7ff';
+      });
+
+      document.addEventListener('dragleave', () => {
+        DOM.fileInputLabel.style.borderColor = '#e9ecef';
+        DOM.fileInputLabel.style.backgroundColor = 'white';
+      });
+
+      document.addEventListener('drop', (e) => {
+        e.preventDefault();
+        DOM.fileInputLabel.style.borderColor = '#e9ecef';
+        DOM.fileInputLabel.style.backgroundColor = 'white';
+        
+        if (e.dataTransfer.files.length) {
+          DOM.fileInput.files = e.dataTransfer.files;
+          DOM.fileInput.dispatchEvent(new Event('change'));
+        }
+      });
+    }
+
+    function setupEventListeners() {
+      DOM.voiceBtn.addEventListener('click', toggleVoiceRecognition);
+      DOM.fileInput.addEventListener('change', handleFileSelect);
+    }
+
+    function toggleVoiceRecognition() {
+      if (!AppState.recognition) return;
+      
+      if (AppState.isListening) {
+        AppState.recognition.stop();
+      } else {
+        AppState.recognition.start();
+      }
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) {
+        if (file.type.match('image.*')) {
+          AppState.selectedFile = file;
+          DOM.fileLabelText.textContent = file.name;
+          showMessage(`Fichier prêt: ${file.name}`, 'success');
+          DOM.keywordInput.placeholder = "Option: ajoutez un mot-clé pour modifier l'image...";
+        } else {
+          showMessage("Veuillez sélectionner un fichier image valide", 'error');
+          DOM.fileInput.value = '';
+        }
+      }
+    }
+
+    async function genererPhoto() {
+      const keyword = DOM.keywordInput.value.trim();
+      
+      if (!keyword && !AppState.selectedFile) {
+        showMessage("Veuillez entrer un mot-clé ou sélectionner un fichier", 'error');
+        return;
+      }
+      
+      startLoading();
+      
+      try {
+        if (AppState.selectedFile) {
+          await processUploadedFile(keyword);
+        } else {
+          await generateImageFromAPI(keyword);
+        }
+      } catch (error) {
+        handleGenerationError(error);
+      }
+    }
+
+    function startLoading() {
+      DOM.loading.style.display = 'flex';
+      DOM.photo.style.opacity = '0.5';
+      DOM.resultContainer.style.display = 'block';
+      clearMessages();
+      DOM.generateBtn.disabled = true;
+    }
+
+    async function generateImageFromAPI(keyword) {
+      try {
+        const response = await fetch(AppConfig.API_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${AppConfig.API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: AppConfig.MODEL,
+            prompt: keyword,
+            width: AppConfig.DEFAULT_IMAGE_SIZE.width,
+            height: AppConfig.DEFAULT_IMAGE_SIZE.height,
+            steps: 50,
+            seed: Math.floor(Math.random() * 1000000)
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          if (response.status === 401) {
+            throw new Error("Clé API invalide. Veuillez vérifier votre clé.");
+          }
+          throw new Error(errorData.error?.message || `Erreur HTTP: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        if (data.output && data.output.length > 0 && data.output[0].image_base64) {
+          displayGeneratedImage(`data:image/png;base64,${data.output[0].image_base64}`, keyword);
+        } else {
+          throw new Error("Format de réponse de l'API non reconnu");
+        }
+      } catch (error) {
+        throw error;
+      }
+    }
+
+    function displayGeneratedImage(imageSrc, keyword) {
+      // Libérer l'ancienne URL si elle existe
+      if (AppState.currentImageUrl) {
+        URL.revokeObjectURL(AppState.currentImageUrl);
+      }
+      
+      // Créer une nouvelle URL pour l'image
+      fetch(imageSrc)
+        .then(res => res.blob())
+        .then(blob => {
+          AppState.currentImageUrl = URL.createObjectURL(blob);
+          DOM.photo.src = AppState.currentImageUrl;
+          DOM.photo.onload = () => {
+            finishLoading();
+            showMessage("Image générée avec succès!", 'success');
+            speak(`Voici une image générée pour le mot-clé ${keyword}`);
+          };
+        })
+        .catch(error => {
+          throw new Error("Erreur lors du chargement de l'image: " + error.message);
+        });
+    }
+
+    async function processUploadedFile(keyword) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        
+        reader.onload = (e) => {
+          DOM.photo.src = e.target.result;
+          
+          setTimeout(() => {
+            finishLoading();
+            let message = "Image chargée avec succès";
+            if (keyword) message += ` et modifiée avec "${keyword}"`;
+            showMessage(message, 'success');
+            speak(message);
+            resolve();
+          }, 1500);
+        };
+        
+        reader.onerror = () => {
+          reject(new Error("Erreur lors de la lecture du fichier"));
+        };
+        
+        reader.readAsDataURL(AppState.selectedFile);
+      });
+    }
+
+    function finishLoading() {
+      DOM.loading.style.display = 'none';
+      DOM.photo.style.opacity = '1';
+      DOM.generateBtn.disabled = false;
+    }
+
+    function handleGenerationError(error) {
+      console.error("Erreur:", error);
+      finishLoading();
+      showMessage(`Erreur: ${error.message}`, 'error');
+    }
+
+    function speakDescription() {
+      const keyword = DOM.keywordInput.value.trim();
+      if (keyword) {
+        speak(`Image représentant ${keyword}`);
+      } else if (AppState.selectedFile) {
+        speak("Image importée depuis votre appareil");
+      } else {
+        speak("Veuillez générer ou importer une image d'abord");
+      }
+    }
+
+    function downloadImage() {
+      if (!DOM.photo.src) {
+        showMessage("Aucune image à télécharger", 'error');
+        return;
+      }
+      
+      const link = document.createElement('a');
+      link.href = DOM.photo.src;
+      link.download = `image-generée-${new Date().getTime()}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      showMessage("Téléchargement commencé", 'success');
+    }
+
+    function shareImage() {
+      if (!DOM.photo.src) {
+        showMessage("Aucune image à partager", 'error');
+        return;
+      }
+      
+      if (navigator.share) {
+        navigator.share({
+          title: 'Image générée',
+          text: 'Regardez cette image que j\'ai générée!',
+          url: DOM.photo.src,
+        })
+        .then(() => showMessage("Partage réussi!", 'success'))
+        .catch(err => showMessage("Partage annulé: " + err.message, 'error'));
+      } else {
+        showMessage("Le partage n'est pas supporté sur ce navigateur", 'error');
+      }
+    }
+
+    function showMessage(message, type = 'success') {
+      clearMessages();
+      const element = type === 'error' ? DOM.errorMessage : DOM.successMessage;
+      element.textContent = message;
+      
+      setTimeout(clearMessages, 5000);
+    }
+
+    function clearMessages() {
+      DOM.errorMessage.textContent = '';
+      DOM.successMessage.textContent = '';
+    }
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'fr-FR';
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Initialisation de l'application
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c7be5;
+            --secondary-color: #28c76f;
+            --accent-color: #f1c40f;
+            --text-color: #ffffff;
+            --dark-color: #1a2a44;
+            --card-back: #34495e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: var(--dark-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-color);
+            overflow-x: hidden;
+            position: relative;
+            transition: background 0.3s ease;
+        }
+
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .wrapper {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header span {
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            margin: 20px 0;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+            animation: fadeIn 1s ease;
+            color: var(--accent-color);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 1rem;
+            color: var(--text-color);
+            background: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.active {
+            background: var(--accent-color);
+            color: var(--dark-color);
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 500px;
+            margin: 0 auto 20px;
+        }
+
+        .game-board.hard {
+            grid-template-columns: repeat(6, 1fr);
+            max-width: 700px;
+        }
+
+        .card {
+            width: 90px;
+            height: 90px;
+            background: var(--card-back);
+            border: 3px solid var(--accent-color);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.4s ease;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched {
+            background: var(--secondary-color);
+            border-color: var(--text-color);
+            cursor: default;
+            animation: pulse 0.5s ease;
+        }
+
+        .card .front,
+        .card .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backface-visibility: hidden;
+            border-radius: 10px;
+        }
+
+        .card .front {
+            background: var(--text-color);
+            color: var(--primary-color);
+            transform: rotateY(180deg);
+            font-size: 2.2rem;
+        }
+
+        .card .back {
+            background: var(--card-back);
+            color: var(--accent-color);
+            font-size: 1.8rem;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .stars {
+            display: flex;
+            gap: 5px;
+            margin: 15px 0;
+            justify-content: center;
+        }
+
+        .stars i {
+            font-size: 1.5rem;
+            color: #666;
+            transition: color 0.3s ease;
+        }
+
+        .stars i.active {
+            color: var(--accent-color);
+            text-shadow: 0 0 10px rgba(241, 196, 15, 0.5);
+        }
+
+        /* Style pour l'alerte de victoire */
+        .win-alert-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .win-alert-overlay.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .win-alert {
+            background: linear-gradient(135deg, #2c7be5, #28c76f);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 3px solid var(--accent-color);
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .win-alert h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .win-alert p {
+            font-size: 1.3rem;
+            margin: 10px 0;
+        }
+
+        .win-alert-stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .win-alert-stars i {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+        }
+
+        .win-alert-btn {
+            margin-top: 25px;
+            padding: 12px 30px;
+            font-size: 1.3rem;
+            background: var(--accent-color);
+            color: var(--dark-color);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .win-alert-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(241, 196, 15, 0.4);
+        }
+
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .settings-btn {
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .settings-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        .settings-menu {
+            position: absolute;
+            top: 60px;
+            left: 0;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            min-width: 200px;
+            backdrop-filter: blur(10px);
+        }
+
+        .settings-menu.show {
+            display: block;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .setting-item {
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 25px;
+            background: #666;
+            border-radius: 25px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: var(--secondary-color);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 21px;
+            height: 21px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(25px);
+        }
+
+        @media (max-width: 768px) {
+            .wrapper {
+                padding: 10px;
+            }
+
+            .title {
+                font-size: 2rem;
+            }
+
+            .game-board {
+                max-width: 400px;
+            }
+
+            .game-board.hard {
+                max-width: 500px;
+            }
+
+            .card {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .stats {
+                justify-content: space-between;
+                width: 100%;
+            }
+
+            .settings-panel {
+                top: 10px;
+                left: 10px;
+            }
+
+            .dark-mode-toggle {
+                top: 10px;
+                right: 10px;
+            }
+
+            .win-alert {
+                padding: 20px;
+            }
+
+            .win-alert h2 {
+                font-size: 2rem;
+            }
+
+            .win-alert p {
+                font-size: 1.1rem;
+            }
+
+            .win-alert-stars i {
+                font-size: 2rem;
+            }
+
+            .win-alert-btn {
+                font-size: 1.1rem;
+                padding: 10px 25px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .game-board {
+                max-width: 300px;
+            }
+
+            .game-board.hard {
+                grid-template-columns: repeat(4, 1fr);
+                max-width: 300px;
+            }
+
+            .card {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .btn {
+                padding: 8px 16px;
+                font-size: 0.9rem;
+            }
+
+            .title {
+                font-size: 1.8rem;
+            }
+
+            .header span {
+                font-size: 1rem;
+                padding: 6px 12px;
+            }
+
+            .win-alert {
+                padding: 15px;
+            }
+
+            .win-alert h2 {
+                font-size: 1.8rem;
+            }
+
+            .win-alert p {
+                font-size: 1rem;
+            }
+
+            .win-alert-stars i {
+                font-size: 1.8rem;
+            }
+
+            .win-alert-btn {
+                font-size: 1rem;
+                padding: 10px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <!-- Alerte de victoire -->
+    <div class="win-alert-overlay" id="win-alert-overlay">
+        <div class="win-alert">
+            <h2>🎉 Congratulations! 🎉</h2>
+            <p>You completed the game!</p>
+            <p>Moves: <span id="alert-moves">0</span></p>
+            <p>Time: <span id="alert-time">00:00</span></p>
+            <p>Difficulty: <span id="alert-difficulty">Easy</span></p>
+            <div class="win-alert-stars" id="alert-stars"></div>
+            <p id="alert-record">🏆 New Best Score! 🏆</p>
+            <button class="win-alert-btn" id="continue-btn">Continue</button>
+        </div>
+    </div>
+    
+    <div class="settings-panel">
+        <button class="settings-btn" id="settings-btn">
+            <i class="fas fa-cog"></i>
+        </button>
+        <div class="settings-menu" id="settings-menu">
+            <div class="setting-item">
+                <span>Sound Effects</span>
+                <div class="toggle-switch" id="sound-toggle"></div>
+            </div>
+            <div class="setting-item">
+                <span>Music</span>
+                <div class="toggle-switch" id="music-toggle"></div>
+            </div>
+            <div class="setting-item">
+                <span>Vibration</span>
+                <div class="toggle-switch" id="vibration-toggle"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dark-mode-toggle">
+        <button class="btn" id="dark-mode-btn">
+            <i class="fas fa-moon"></i> Dark Mode
+        </button>
+    </div>
+
+    <div class="wrapper">
+        <h1 class="title">Memory Game</h1>
+        
+        <div class="controls">
+            <button class="btn active" id="easy-btn">
+                <i class="fas fa-star"></i> Easy (4x4)
+            </button>
+            <button class="btn" id="hard-btn">
+                <i class="fas fa-star-half-alt"></i> Hard (6x6)
+            </button>
+            <button class="btn" id="hint-btn">
+                <i class="fas fa-lightbulb"></i> Hint
+            </button>
+            <button class="btn" id="restart">
+                <i class="fas fa-redo"></i> Restart
+            </button>
+        </div>
+
+        <div class="header">
+            <div class="stats">
+                <span>Moves: <span id="move-count">0</span></span>
+                <span>Time: <span id="time">00:00</span></span>
+                <span>Pairs: <span id="pair-count">0/8</span></span>
+                <span>Best: <span id="best-score">0</span></span>
+            </div>
+        </div>
+
+        <div class="stars">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+            <i class="fas fa-star"></i>
+        </div>
+
+        <div class="game-board" id="game-board"></div>
+    </div>
+
+    <script>
+        // Configuration du jeu
+        const config = {
+            easy: {
+                size: 4,
+                pairs: 8,
+                symbols: ['🐶', '🐱', '🐻', '🐼', '🐰', '🦁', '🐯', '🐸',
+                         '🦊', '🐮', '🐷', '🐵', '🐔', '🐧', '🐦', '🐤']
+            },
+            hard: {
+                size: 6,
+                pairs: 18,
+                symbols: ['🐶', '🐱', '🐻', '🐼', '🐰', '🦁', '🐯', '🐸',
+                         '🦊', '🐮', '🐷', '🐵', '🐔', '🐧', '🐦', '🐤',
+                         '🦄', '🐙', '🦑', '🐠', '🐬', '🐳', '🦒', '🐘',
+                         '🦏', '🐪', '🐫', '🦘', '🐃', '🐏', '🐑', '🐐']
+            }
+        };
+
+        // Variables du jeu
+        let gameState = {
+            cards: [],
+            flippedCards: [],
+            matchedPairs: 0,
+            moves: 0,
+            time: 0,
+            timer: null,
+            isGameActive: false,
+            difficulty: 'easy',
+            stars: 3,
+            soundEnabled: true,
+            musicEnabled: false,
+            vibrationEnabled: true
+        };
+
+        // Éléments DOM
+        const elements = {
+            gameBoard: document.getElementById('game-board'),
+            moveCount: document.getElementById('move-count'),
+            timeDisplay: document.getElementById('time'),
+            pairCount: document.getElementById('pair-count'),
+            bestScore: document.getElementById('best-score'),
+            easyBtn: document.getElementById('easy-btn'),
+            hardBtn: document.getElementById('hard-btn'),
+            restartBtn: document.getElementById('restart'),
+            hintBtn: document.getElementById('hint-btn'),
+            darkModeBtn: document.getElementById('dark-mode-btn'),
+            settingsBtn: document.getElementById('settings-btn'),
+            settingsMenu: document.getElementById('settings-menu'),
+            soundToggle: document.getElementById('sound-toggle'),
+            musicToggle: document.getElementById('music-toggle'),
+            vibrationToggle: document.getElementById('vibration-toggle'),
+            winAlertOverlay: document.getElementById('win-alert-overlay'),
+            alertMoves: document.getElementById('alert-moves'),
+            alertTime: document.getElementById('alert-time'),
+            alertDifficulty: document.getElementById('alert-difficulty'),
+            alertStars: document.getElementById('alert-stars'),
+            alertRecord: document.getElementById('alert-record'),
+            continueBtn: document.getElementById('continue-btn')
+        };
+
+        // Sons
+        const sounds = {
+            flip: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-retro-game-emergency-alarm-1000.mp3'),
+            match: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3'),
+            win: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-winning-trumpet-2018.mp3'),
+            click: new Audio('https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3')
+        };
+
+        // Réduire le volume des sons
+        Object.values(sounds).forEach(sound => {
+            sound.volume = 0.3;
+        });
+
+        // Initialisation
+        function init() {
+            loadSettings();
+            createBoard();
+            updateStats();
+            startTimer();
+            setupEventListeners();
+        }
+
+        // Création du plateau
+        function createBoard() {
+            elements.gameBoard.innerHTML = '';
+            elements.gameBoard.className = 'game-board';
+            
+            const difficulty = config[gameState.difficulty];
+            elements.gameBoard.classList.toggle('hard', gameState.difficulty === 'hard');
+            
+            // Créer les cartes
+            gameState.cards = difficulty.symbols.slice(0, difficulty.pairs);
+            gameState.cards = [...gameState.cards, ...gameState.cards];
+            
+            // Mélanger
+            shuffleArray(gameState.cards);
+            
+            // Créer les éléments DOM
+            gameState.cards.forEach((symbol, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.index = index;
+                card.dataset.symbol = symbol;
+                
+                card.innerHTML = `
+                    <div class="front">${symbol}</div>
+                    <div class="back"><i class="fas fa-question"></i></div>
+                `;
+                
+                card.addEventListener('click', () => flipCard(card));
+                elements.gameBoard.appendChild(card);
+            });
+            
+            gameState.isGameActive = true;
+            gameState.matchedPairs = 0;
+            gameState.moves = 0;
+            gameState.time = 0;
+            gameState.stars = 3;
+            updateStars();
+            elements.winAlertOverlay.classList.remove('show');
+        }
+
+        // Mélanger le tableau
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Retourner une carte
+        function flipCard(card) {
+            if (!gameState.isGameActive || 
+                card.classList.contains('flipped') || 
+                card.classList.contains('matched') || 
+                gameState.flippedCards.length >= 2) {
+                return;
+            }
+            
+            playSound('click');
+            if (gameState.vibrationEnabled && navigator.vibrate) {
+                navigator.vibrate(50);
+            }
+            
+            card.classList.add('flipped');
+            gameState.flippedCards.push(card);
+            
+            if (gameState.soundEnabled) {
+                sounds.flip.currentTime = 0;
+                sounds.flip.play();
+            }
+            
+            if (gameState.flippedCards.length === 2) {
+                gameState.moves++;
+                updateStats();
+                checkMatch();
+            }
+        }
+
+        // Vérifier la correspondance
+        function checkMatch() {
+            const [card1, card2] = gameState.flippedCards;
+            
+            if (card1.dataset.symbol === card2.dataset.symbol) {
+                // Correspondance réussie
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    
+                    if (gameState.soundEnabled) {
+                        sounds.match.currentTime = 0;
+                        sounds.match.play();
+                    }
+                    
+                    gameState.matchedPairs++;
+                    gameState.flippedCards = [];
+                    updateStats();
+                    
+                    // Vérifier si le jeu est terminé
+                    if (gameState.matchedPairs === config[gameState.difficulty].pairs) {
+                        endGame();
+                    }
+                }, 300);
+            } else {
+                // Pas de correspondance
+                setTimeout(() => {
+                    card1.classList.remove('flipped');
+                    card2.classList.remove('flipped');
+                    gameState.flippedCards = [];
+                }, 1000);
+            }
+            
+            // Mettre à jour les étoiles
+            updateStars();
+        }
+
+        // Mettre à jour les statistiques
+        function updateStats() {
+            elements.moveCount.textContent = gameState.moves;
+            elements.pairCount.textContent = `${gameState.matchedPairs}/${config[gameState.difficulty].pairs}`;
+            
+            const maxMoves = config[gameState.difficulty].pairs * 2;
+            const best = localStorage.getItem(`best_${gameState.difficulty}`) || maxMoves;
+            elements.bestScore.textContent = best;
+        }
+
+        // Mettre à jour les étoiles
+        function updateStars() {
+            const maxMoves = config[gameState.difficulty].pairs * 2;
+            let stars = 3;
+            
+            if (gameState.moves > maxMoves * 0.7) stars = 2;
+            if (gameState.moves > maxMoves) stars = 1;
+            if (gameState.matchedPairs === 0) stars = 3;
+            
+            gameState.stars = stars;
+            
+            const starElements = document.querySelectorAll('.stars i');
+            starElements.forEach((star, index) => {
+                star.classList.toggle('active', index < stars);
+            });
+        }
+
+        // Démarrer le chronomètre
+        function startTimer() {
+            clearInterval(gameState.timer);
+            gameState.time = 0;
+            gameState.timer = setInterval(() => {
+                gameState.time++;
+                const minutes = Math.floor(gameState.time / 60);
+                const seconds = gameState.time % 60;
+                elements.timeDisplay.textContent = 
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Terminer le jeu
+        function endGame() {
+            gameState.isGameActive = false;
+            clearInterval(gameState.timer);
+            
+            // Jouer le son de victoire
+            if (gameState.soundEnabled) {
+                sounds.win.currentTime = 0;
+                sounds.win.play();
+            }
+            
+            // Vérifier le meilleur score
+            const bestKey = `best_${gameState.difficulty}`;
+            const currentBest = localStorage.getItem(bestKey) || Infinity;
+            const isNewRecord = gameState.moves < currentBest;
+            
+            if (isNewRecord) {
+                localStorage.setItem(bestKey, gameState.moves);
+            }
+            
+            // Afficher l'alerte de victoire
+            showWinAlert(isNewRecord);
+            
+            // Effet de confetti
+            createConfetti();
+        }
+
+        // Afficher l'alerte de victoire
+        function showWinAlert(isNewRecord) {
+            // Mettre à jour les informations dans l'alerte
+            elements.alertMoves.textContent = gameState.moves;
+            elements.alertTime.textContent = elements.timeDisplay.textContent;
+            elements.alertDifficulty.textContent = gameState.difficulty === 'easy' ? 'Easy (4x4)' : 'Hard (6x6)';
+            
+            // Afficher ou cacher le message de record
+            elements.alertRecord.style.display = isNewRecord ? 'block' : 'none';
+            
+            // Afficher les étoiles
+            elements.alertStars.innerHTML = '';
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('i');
+                star.className = `fas fa-star ${i < gameState.stars ? 'active' : ''}`;
+                elements.alertStars.appendChild(star);
+            }
+            
+            // Afficher l'alerte
+            elements.winAlertOverlay.classList.add('show');
+        }
+
+        // Créer un effet de confetti
+        function createConfetti() {
+            const colors = ['#2c7be5', '#28c76f', '#f1c40f', '#e52c6d'];
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.cssText = `
+                    position: fixed;
+                    width: 10px;
+                    height: 10px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    top: -20px;
+                    left: ${Math.random() * 100}vw;
+                    border-radius: ${Math.random() > 0.5 ? '50%' : '0'};
+                    animation: fall ${Math.random() * 3 + 2}s linear forwards;
+                    z-index: 2001;
+                `;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+            
+            // Ajouter l'animation CSS
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fall {
+                    to {
+                        transform: translateY(100vh) rotate(${Math.random() * 360}deg);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Indice
+        function showHint() {
+            if (!gameState.isGameActive || gameState.flippedCards.length > 0) return;
+            
+            // Trouver deux cartes non appariées
+            const unflippedCards = Array.from(document.querySelectorAll('.card:not(.matched):not(.flipped)'));
+            
+            if (unflippedCards.length >= 2) {
+                // Trouver une paire correspondante
+                const symbols = {};
+                let hintCards = [];
+                
+                for (const card of unflippedCards) {
+                    const symbol = card.dataset.symbol;
+                    if (symbols[symbol]) {
+                        hintCards = [symbols[symbol], card];
+                        break;
+                    }
+                    symbols[symbol] = card;
+                }
+                
+                // Si aucune paire n'est trouvée, montrer deux cartes aléatoires
+                if (hintCards.length === 0) {
+                    hintCards = unflippedCards.slice(0, 2);
+                }
+                
+                // Montrer brièvement les cartes
+                hintCards.forEach(card => {
+                    card.classList.add('flipped');
+                });
+                
+                setTimeout(() => {
+                    hintCards.forEach(card => {
+                        card.classList.remove('flipped');
+                    });
+                }, 1000);
+            }
+        }
+
+        // Changer la difficulté
+        function changeDifficulty(difficulty) {
+            gameState.difficulty = difficulty;
+            elements.easyBtn.classList.toggle('active', difficulty === 'easy');
+            elements.hardBtn.classList.toggle('active', difficulty === 'hard');
+            createBoard();
+            startTimer();
+        }
+
+        // Basculer le mode sombre
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            elements.darkModeBtn.innerHTML = isDark ? 
+                '<i class="fas fa-sun"></i> Light Mode' : 
+                '<i class="fas fa-moon"></i> Dark Mode';
+            
+            // Changer les particules
+            particlesJS("particles-js", {
+                particles: {
+                    number: { value: 80, density: { enable: true, value_area: 800 } },
+                    color: { value: isDark ? "#ffffff" : "#000000" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.5, random: true },
+                    size: { value: 3, random: true },
+                    line_linked: { enable: false },
+                    move: { enable: true, speed: 2, direction: "none", random: true }
+                },
+                interactivity: { detect_on: "canvas", events: { onhover: { enable: false }, onclick: { enable: false } } },
+                retina_detect: true
+            });
+            
+            localStorage.setItem('darkMode', isDark);
+        }
+
+        // Jouer un son
+        function playSound(type) {
+            if (gameState.soundEnabled && sounds[type]) {
+                sounds[type].currentTime = 0;
+                sounds[type].play();
+            }
+        }
+
+        // Sauvegarder les paramètres
+        function saveSettings() {
+            localStorage.setItem('memoryGameSettings', JSON.stringify({
+                sound: gameState.soundEnabled,
+                music: gameState.musicEnabled,
+                vibration: gameState.vibrationEnabled,
+                difficulty: gameState.difficulty
+            }));
+        }
+
+        // Charger les paramètres
+        function loadSettings() {
+            const saved = localStorage.getItem('memoryGameSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                gameState.soundEnabled = settings.sound;
+                gameState.musicEnabled = settings.music;
+                gameState.vibrationEnabled = settings.vibration;
+                gameState.difficulty = settings.difficulty || 'easy';
+                
+                elements.soundToggle.classList.toggle('active', gameState.soundEnabled);
+                elements.musicToggle.classList.toggle('active', gameState.musicEnabled);
+                elements.vibrationToggle.classList.toggle('active', gameState.vibrationEnabled);
+            }
+            
+            // Charger le mode sombre
+            const darkMode = localStorage.getItem('darkMode') === 'true';
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+                elements.darkModeBtn.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+            }
+        }
+
+        // Configurer les écouteurs d'événements
+        function setupEventListeners() {
+            elements.restartBtn.addEventListener('click', () => {
+                playSound('click');
+                createBoard();
+                startTimer();
+            });
+            
+            elements.easyBtn.addEventListener('click', () => {
+                playSound('click');
+                changeDifficulty('easy');
+            });
+            
+            elements.hardBtn.addEventListener('click', () => {
+                playSound('click');
+                changeDifficulty('hard');
+            });
+            
+            elements.hintBtn.addEventListener('click', () => {
+                playSound('click');
+                showHint();
+            });
+            
+            elements.darkModeBtn.addEventListener('click', toggleDarkMode);
+            
+            elements.settingsBtn.addEventListener('click', () => {
+                playSound('click');
+                elements.settingsMenu.classList.toggle('show');
+            });
+            
+            // Fermer le menu des paramètres en cliquant ailleurs
+            document.addEventListener('click', (e) => {
+                if (!elements.settingsBtn.contains(e.target) && 
+                    !elements.settingsMenu.contains(e.target)) {
+                    elements.settingsMenu.classList.remove('show');
+                }
+            });
+            
+            // Basculer les paramètres
+            elements.soundToggle.addEventListener('click', () => {
+                gameState.soundEnabled = !gameState.soundEnabled;
+                elements.soundToggle.classList.toggle('active', gameState.soundEnabled);
+                saveSettings();
+            });
+            
+            elements.musicToggle.addEventListener('click', () => {
+                gameState.musicEnabled = !gameState.musicEnabled;
+                elements.musicToggle.classList.toggle('active', gameState.musicEnabled);
+                saveSettings();
+            });
+            
+            elements.vibrationToggle.addEventListener('click', () => {
+                gameState.vibrationEnabled = !gameState.vibrationEnabled;
+                elements.vibrationToggle.classList.toggle('active', gameState.vibrationEnabled);
+                saveSettings();
+            });
+            
+            // Bouton continuer de l'alerte
+            elements.continueBtn.addEventListener('click', () => {
+                playSound('click');
+                elements.winAlertOverlay.classList.remove('show');
+            });
+            
+            // Fermer l'alerte en cliquant sur l'arrière-plan
+            elements.winAlertOverlay.addEventListener('click', (e) => {
+                if (e.target === elements.winAlertOverlay) {
+                    playSound('click');
+                    elements.winAlertOverlay.classList.remove('show');
+                }
+            });
+        }
+
+        // Initialiser les particules
+        particlesJS("particles-js", {
+            particles: {
+                number: { value: 80, density: { enable: true, value_area: 800 } },
+                color: { value: "#ffffff" },
+                shape: { type: "circle" },
+                opacity: { value: 0.5, random: true },
+                size: { value: 3, random: true },
+                line_linked: { enable: false },
+                move: { enable: true, speed: 2, direction: "none", random: true }
+            },
+            interactivity: { detect_on: "canvas", events: { onhover: { enable: false }, onclick: { enable: false } } },
+            retina_detect: true
+        });
+
+        // Démarrer le jeu
+        init();
+    </script>
+</body>
+</html>

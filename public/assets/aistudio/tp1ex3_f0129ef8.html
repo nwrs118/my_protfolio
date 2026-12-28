@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Losange d'étoiles</title>
+</head>
+<body>
+  <h2>Forme en losange avec N étoiles</h2>
+  <label for="nombre">Entrez un entier impair (1-20) :</label>
+  <input type="number" id="nombre" min="1" max="20">
+  <button onclick="genererLosange()">Afficher</button>
+  <pre id="resultat"></pre>
+
+  <script>
+    function genererLosange() {
+      const N = parseInt(document.getElementById("nombre").value, 10);
+      const result = document.getElementById("resultat");
+      result.textContent = "";
+
+      if (isNaN(N) || N % 2 === 0 || N <= 0 || N > 20) {
+        result.textContent = "Erreur : veuillez entrer un entier impair entre 1 et 20.";
+        return;
+      }
+
+      for (let i = 0; i < N; i++) {
+        const stars = i <= Math.floor(N / 2)
+            ? 2 * i + 1
+            : 2 * (N - i - 1) + 1;
+        const spaces = (N - stars) / 2;
+        result.textContent += " ".repeat(spaces) + "*".repeat(stars) + "\n";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-brand: 'Syne', 'Bricolage Grotesque', system-ui, sans-serif;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  html[lang='ar'],
+  html[lang='ar'] h1,
+  html[lang='ar'] h2,
+  html[lang='ar'] h3,
+  html[lang='ar'] .font-display,
+  html[lang='ar'] .font-serif-editorial {
+    font-family: 'Cairo', var(--font-sans);
+    font-style: normal;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-brand-syne {
+    font-family: var(--font-brand);
+  }
+
+  .font-serif-editorial {
+    font-family: var(--font-serif);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  direction: ltr;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* UIverse-inspired tactile micro-components */
+
+/* 1. Sliding sweep primary button */
+.uiverse-btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+  box-shadow: 0 2px 0 0 #c2410c;
+}
+
+.uiverse-btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.38) 50%, transparent 80%);
+  transform: translateX(-115%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uiverse-btn-primary:hover::before {
+  transform: translateX(115%);
+}
+
+.uiverse-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px -2px rgba(249, 115, 22, 0.45), 0 2px 0 0 #c2410c;
+}
+
+.uiverse-btn-primary:active {
+  transform: translateY(1px);
+  box-shadow: 0 0 0 0 #c2410c;
+}
+
+/* 2. UIverse tactile GitHub button with subtle corner sweep & icon pop */
+.uiverse-btn-github {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.uiverse-btn-github::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, #f97316, #ea580c);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uiverse-btn-github:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.25);
+}
+
+.uiverse-btn-github:hover::after {
+  transform: scaleX(1);
+}
+
+.uiverse-btn-github:hover .uiverse-gh-icon {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.uiverse-gh-icon {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 3. UIverse tactile card with calm, eye-friendly light-mode depth & lift */
+.uiverse-card {
+  position: relative;
+  border-color: rgba(203, 213, 225, 0.78);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 6px 18px -10px rgba(15, 23, 42, 0.09);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.dark .uiverse-card {
+  border-color: rgb(39, 39, 42);
+  box-shadow: none;
+}
+
+.uiverse-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f97316, transparent);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.uiverse-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(249, 115, 22, 0.72);
+  box-shadow:
+    0 4px 12px -4px rgba(249, 115, 22, 0.2),
+    0 14px 30px -14px rgba(15, 23, 42, 0.14);
+}
+
+.dark .uiverse-card:hover {
+  border-color: rgba(249, 115, 22, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(249, 115, 22, 0.25),
+    0 18px 36px -14px rgba(0, 0, 0, 0.65);
+}
+
+.uiverse-card:hover::before {
+  opacity: 1;
+}
+
+/* 4. UIverse animated hairline underline link */
+.uiverse-link {
+  position: relative;
+}
+
+.uiverse-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background-color: #f97316;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.uiverse-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* 5. Orange Neon Brand Accent (slash & dot matching reference mark) */
+.neon-orange-wordmark {
+  color: #ea580c;
+  text-shadow:
+    0 0 6px rgba(249, 115, 22, 0.35),
+    0 0 14px rgba(234, 88, 12, 0.22);
+  transition: text-shadow 0.22s ease, color 0.22s ease;
+}
+
+.dark .neon-orange-wordmark {
+  color: #ff7a18;
+  text-shadow:
+    0 0 8px rgba(255, 122, 24, 0.9),
+    0 0 18px rgba(249, 115, 22, 0.68),
+    0 0 32px rgba(234, 88, 12, 0.45);
+}
+
+.neon-orange-wordmark:hover {
+  text-shadow:
+    0 0 10px rgba(255, 138, 0, 0.95),
+    0 0 22px rgba(249, 115, 22, 0.78),
+    0 0 38px rgba(234, 88, 12, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
+  .uiverse-btn-primary::before,
+  .uiverse-btn-github::after,
+  .uiverse-card,
+  .uiverse-link::after {
+    transition: none;
+  }
+}
+
+/* Clean A4 PDF print layout for the interactive CV modal */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .cv-print-overlay,
+  .cv-print-overlay * {
+    visibility: visible !important;
+  }
+
+  .cv-print-overlay {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: white !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+  }
+
+  .cv-print-shell {
+    max-height: none !important;
+    max-width: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .cv-scroll-reset {
+    overflow: visible !important;
+    background: white !important;
+    padding: 0 !important;
+  }
+
+  .cv-print-root {
+    max-width: none !important;
+    width: 210mm !important;
+    min-height: 297mm !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .cv-print-root > aside {
+    grid-column: span 4 / span 4 !important;
+  }
+
+  .cv-print-root > div {
+    grid-column: span 8 / span 8 !important;
+  }
+
+  .cv-no-print {
+    display: none !important;
+  }
+}

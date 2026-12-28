@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Choisir une couleur</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding-top: 50px;
+    }
+    input {
+      width: 60px;
+      margin: 10px;
+      text-align: center;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Changer la couleur de fond</h2>
+  <form onsubmit="return false;">
+    <label>Rouge (0-255):</label>
+    <input type="number" id="rouge" min="0" max="255" oninput="verifierValeur(this)">
+    
+    <label>Vert (0-255):</label>
+    <input type="number" id="vert" min="0" max="255" oninput="verifierValeur(this)">
+    
+    <label>Bleu (0-255):</label>
+    <input type="number" id="bleu" min="0" max="255" oninput="verifierValeur(this)">
+    
+    <br><br>
+    <button onclick="changerCouleur()">Afficher la couleur</button>
+  </form>
+
+  <script>
+    function verifierValeur(input) {
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 0 || val > 255) {
+        input.value = "";
+      }
+    }
+
+    function changerCouleur() {
+      const r = document.getElementById("rouge").value;
+      const g = document.getElementById("vert").value;
+      const b = document.getElementById("bleu").value;
+
+      if (r === "" || g === "" || b === "") {
+        alert("Veuillez entrer des valeurs valides pour les trois couleurs (0-255).");
+        return;
+      }
+
+      document.body.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+    }
+  </script>
+
+</body>
+</html>

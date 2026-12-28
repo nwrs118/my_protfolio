@@ -1,0 +1,6 @@
+{
+  "name": "Neurva Space — Nawress Boukaraya",
+  "description": "Portfolio interactif de Nawress Boukaraya : développement web, jeux vidéo & IA, design 3D et laboratoire créatif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon Univers Personnel</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <style>
+    :root {
+      --primary-color: #4361ee;
+      --secondary-color: #3f37c9;
+      --accent-color: #4895ef;
+      --light-color: #f8f9fa;
+      --dark-color: #212529;
+    }
+    
+    body {
+      background-color: #fdfdfd;
+      background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+      background-size: 20px 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--dark-color);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(240,248,255,0.85) 100%);
+      backdrop-filter: blur(8px);
+      padding: 80px 30px;
+      text-align: center;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+      margin-bottom: 50px;
+      border: 1px solid rgba(255,255,255,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+      opacity: 0.1;
+      z-index: -1;
+      animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .hero h1 {
+      font-weight: 700;
+      background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-weight: 700;
+      margin: 40px 0 25px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-size: 1.8rem;
+      color: var(--secondary-color);
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .section-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(to right, var(--primary-color), var(--accent-color));
+      border-radius: 2px;
+    }
+
+    .card {
+      border: none;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      height: 100%;
+      background: rgba(255,255,255,0.8);
+      backdrop-filter: blur(5px);
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+
+    .card-img-top {
+      height: 200px;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .card:hover .card-img-top {
+      transform: scale(1.05);
+    }
+
+    .card-body {
+      padding: 25px;
+    }
+
+    .card-title {
+      font-weight: 600;
+      color: var(--primary-color);
+      margin-bottom: 15px;
+    }
+
+    .card-text {
+      color: #555;
+    }
+
+    .list-item {
+      padding: 12px 15px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background-color: rgba(255,255,255,0.7);
+      backdrop-filter: blur(3px);
+      border-left: 4px solid transparent;
+    }
+
+    .list-item:hover {
+      background-color: rgba(67, 97, 238, 0.1);
+      border-left: 4px solid var(--primary-color);
+      transform: translateX(5px);
+    }
+
+    .list-item i {
+      color: var(--accent-color);
+      font-size: 1.2rem;
+      min-width: 25px;
+      text-align: center;
+    }
+
+    .lang-btn {
+      position: fixed;
+      top: 20px;
+      right: 30px;
+      z-index: 1000;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(0,0,0,0.1);
+      border-radius: 50px;
+      padding: 8px 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .lang-btn:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    .search-container {
+      position: relative;
+      max-width: 500px;
+      margin: 30px auto;
+    }
+
+    #searchInput {
+      border-radius: 50px;
+      padding: 12px 20px 12px 45px;
+      border: 1px solid rgba(0,0,0,0.1);
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(5px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      transition: all 0.3s ease;
+    }
+
+    #searchInput:focus {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      border-color: var(--accent-color);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent-color);
+      z-index: 10;
+    }
+
+    .gallery-item {
+      overflow: hidden;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: all 0.4s ease;
+      aspect-ratio: 1/1;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .gallery-item:hover {
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.1);
+    }
+
+    .footer {
+      background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(240,248,255,0.85) 100%);
+      backdrop-filter: blur(8px);
+      padding: 30px 0;
+      margin-top: 60px;
+      border-top: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .animate-delay-1 { animation-delay: 0.2s; }
+    .animate-delay-2 { animation-delay: 0.4s; }
+    .animate-delay-3 { animation-delay: 0.6s; }
+    .animate-delay-4 { animation-delay: 0.8s; }
+    .animate-delay-5 { animation-delay: 1s; }
+
+    /* Styles pour le lecteur audio */
+    .music-player {
+      width: 100%;
+      margin-top: 15px;
+    }
+    
+    .player-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+    
+    .progress-container {
+      background-color: #e0e0e0;
+      border-radius: 5px;
+      height: 6px;
+      width: 100%;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+    
+    .progress {
+      background-color: var(--primary-color);
+      border-radius: 5px;
+      height: 100%;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+    
+    .time-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #666;
+    }
+    
+    .control-btn {
+      background: none;
+      border: none;
+      color: var(--primary-color);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 5px 10px;
+      transition: all 0.2s;
+    }
+    
+    .control-btn:hover {
+      color: var(--secondary-color);
+      transform: scale(1.1);
+    }
+    
+    .play-pause {
+      font-size: 1.8rem;
+    }
+    
+    .song-list {
+      margin-top: 20px;
+    }
+    
+    .song-item {
+      padding: 8px 12px;
+      border-radius: 5px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+    }
+    
+    .song-item:hover {
+      background-color: rgba(67, 97, 238, 0.1);
+    }
+    
+    .song-item.active {
+      background-color: rgba(67, 97, 238, 0.2);
+      color: var(--primary-color);
+      font-weight: 500;
+    }
+    
+    .song-info {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .song-title {
+      font-weight: 500;
+    }
+    
+    .song-artist {
+      font-size: 0.8rem;
+      color: #666;
+    }
+    
+    .song-duration {
+      font-size: 0.8rem;
+      color: #666;
+      align-self: center;
+    }
+
+    @media (max-width: 768px) {
+      .hero {
+        padding: 60px 20px;
+      }
+      
+      .section-title {
+        font-size: 1.5rem;
+      }
+      
+      .control-btn {
+        font-size: 1rem;
+        padding: 5px;
+      }
+      
+      .play-pause {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <button class="btn lang-btn animate__animated animate__fadeIn" onclick="toggleLang()">
+    <i class="fas fa-language me-2"></i><span id="langText">EN</span>
+  </button>
+
+  <div class="container py-5">
+
+    <div class="hero animate__animated animate__fadeIn">
+      <h1 class="display-4 fw-bold" data-fr="Bienvenue dans mon univers" data-en="Welcome to My Universe">
+        Bienvenue dans mon univers
+      </h1>
+      <p class="lead fs-4" data-fr="Découvrez mes passions, inspirations et créations."
+         data-en="Discover my passions, inspirations and creations.">
+        Découvrez mes passions, inspirations et créations.
+      </p>
+      <div class="mt-4">
+        <button class="btn btn-primary btn-lg px-4 me-2 animate__animated animate__fadeInUp animate__delay-1s" data-fr="Explorer" data-en="Explore">
+          Explorer
+        </button>
+        <button class="btn btn-outline-primary btn-lg px-4 animate__animated animate__fadeInUp animate__delay-2s" data-fr="Me contacter" data-en="Contact Me">
+          Me contacter
+        </button>
+      </div>
+    </div>
+
+    <section class="animate__animated animate__fadeIn animate__delay-1s">
+      <h2 class="section-title">
+        <i class="fas fa-user-circle"></i>
+        <span data-fr="Présentation" data-en="About Me">Présentation</span>
+      </h2>
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <img src="photos/fond ecran.png" 
+               alt="Portrait" class="img-fluid rounded-4 shadow-lg mb-4 mb-md-0">
+        </div>
+        <div class="col-md-6">
+          <p class="fs-5" data-fr="Je suis un passionné de créativité sous toutes ses formes. Mon univers s'articule autour de la musique, du cinéma, de la littérature et de l'art en général. J'aime explorer de nouvelles idées et partager mes découvertes."
+             data-en="I'm passionate about creativity in all its forms. My world revolves around music, cinema, literature and art in general. I love exploring new ideas and sharing my discoveries.">
+            Je suis un passionné de créativité sous toutes ses formes. Mon univers s'articule autour de la musique, du cinéma, de la littérature et de l'art en général. J'aime explorer de nouvelles idées et partager mes découvertes.
+          </p>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <span class="badge bg-primary bg-opacity-10 text-primary py-2 px-3 rounded-pill">
+              <i class="fas fa-music me-1"></i> Musique
+            </span>
+            <span class="badge bg-primary bg-opacity-10 text-primary py-2 px-3 rounded-pill">
+              <i class="fas fa-book me-1"></i> Littérature
+            </span>
+            <span class="badge bg-primary bg-opacity-10 text-primary py-2 px-3 rounded-pill">
+              <i class="fas fa-paint-brush me-1"></i> Art
+            </span>
+            <span class="badge bg-primary bg-opacity-10 text-primary py-2 px-3 rounded-pill">
+              <i class="fas fa-film me-1"></i> Cinéma
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="search-container animate__animated animate__fadeIn animate__delay-2s">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" class="form-control" id="searchInput" placeholder="Rechercher dans mes contenus..." onkeyup="filterLists()">
+    </div>
+
+    <section class="mt-5 animate__animated animate__fadeIn animate__delay-2s">
+      <h2 class="section-title">
+        <i class="fas fa-music"></i>
+        <span data-fr="Ma Playlist" data-en="My Playlist">Ma Playlist</span>
+      </h2>
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <img src="https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 class="card-img-top" alt="Musique">
+            <div class="card-body">
+              <h5 class="card-title" data-fr="Lecteur Audio" data-en="Audio Player">Lecteur Audio</h5>
+              
+              <div class="music-player">
+                <div class="current-song">
+                  <h6 class="song-title" id="currentSongTitle">Imagine - John Lennon</h6>
+                  <small class="song-artist" id="currentSongArtist">John Lennon</small>
+                </div>
+                
+                <div class="progress-container" id="progressContainer">
+                  <div class="progress" id="progress"></div>
+                </div>
+                
+                <div class="time-info">
+                  <span id="currentTime">0:00</span>
+                  <span id="duration">3:04</span>
+                </div>
+                
+                <div class="player-controls">
+                  <button class="control-btn" onclick="prevSong()">
+                    <i class="fas fa-step-backward"></i>
+                  </button>
+                  <button class="control-btn play-pause" onclick="togglePlay()">
+                    <i class="fas fa-play" id="playPauseIcon"></i>
+                  </button>
+                  <button class="control-btn" onclick="nextSong()">
+                    <i class="fas fa-step-forward"></i>
+                  </button>
+                  <button class="control-btn" onclick="toggleMute()">
+                    <i class="fas fa-volume-up" id="volumeIcon"></i>
+                  </button>
+                  <input type="range" id="volumeControl" min="0" max="1" step="0.01" value="0.7" oninput="setVolume(this.value)">
+                </div>
+                
+                <div class="song-list">
+                  <div class="song-item active" onclick="playSong(0)">
+                    <div class="song-info">
+                      <span class="song-title">Imagine</span>
+                      <span class="song-artist">John Lennon</span>
+                    </div>
+                    <span class="song-duration">3:04</span>
+                  </div>
+                  <div class="song-item" onclick="playSong(1)">
+                    <div class="song-info">
+                      <span class="song-title">Bohemian Rhapsody</span>
+                      <span class="song-artist">Queen</span>
+                    </div>
+                    <span class="song-duration">5:55</span>
+                  </div>
+                  <div class="song-item" onclick="playSong(2)">
+                    <div class="song-info">
+                      <span class="song-title">Shallow</span>
+                      <span class="song-artist">Lady Gaga, Bradley Cooper</span>
+                    </div>
+                    <span class="song-duration">3:37</span>
+                  </div>
+                  <div class="song-item" onclick="playSong(3)">
+                    <div class="song-info">
+                      <span class="song-title">Someone Like You</span>
+                      <span class="song-artist">Adele</span>
+                    </div>
+                    <span class="song-duration">4:45</span>
+                  </div>
+                  <div class="song-item" onclick="playSong(4)">
+                    <div class="song-info">
+                      <span class="song-title">Perfect</span>
+                      <span class="song-artist">Ed Sheeran</span>
+                    </div>
+                    <span class="song-duration">4:23</span>
+                  </div>
+                </div>
+              </div>
+              
+              <audio id="audioPlayer" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 class="card-img-top" alt="Cinéma">
+            <div class="card-body">
+              <h5 class="card-title" data-fr="Films & Animations" data-en="Movies & Cartoons">Films & Animations</h5>
+              <ul class="list-unstyled">
+                <li class="list-item animate__animated animate__fadeIn animate-delay-1"><i class="fas fa-film"></i> Le Roi Lion</li>
+                <li class="list-item animate__animated animate__fadeIn animate-delay-2"><i class="fas fa-film"></i> Le Voyage de Chihiro</li>
+                <li class="list-item animate__animated animate__fadeIn animate-delay-3"><i class="fas fa-film"></i> Avatar: Le Dernier Maître de l'Air</li>
+                <li class="list-item animate__animated animate__fadeIn animate-delay-4"><i class="fas fa-film"></i> Coco</li>
+                <li class="list-item animate__animated animate__fadeIn animate-delay-5"><i class="fas fa-film"></i> Mon Voisin Totoro</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100">
+            <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 class="card-img-top" alt="Livres">
+            <div class="card-body">
+              <h5 class="card-title" data-fr="Bibliothèque" data-en="Library">Bibliothèque</h5>
+              <ul class="list-unstyled">
+                <li class="list-item animate__animated animate__fadeIn animate-delay-1"><i class="fas fa-book-open"></i> L'Alchimiste - Paulo Coelho</li>
+                <li class="list-item animate__animated animate__fadeIn animate-delay-2"><i class="fas fa-book-open"></i> Le Petit Prince</li>
+                <li class="list-item animate__animated animate__fadeIn animate-delay-3"><i class="fas fa-book-open"></i> 1984 - George Orwell</li>
+                <li class="list-item animate__animated animate__fadeIn animate-delay-4"><i class="fas fa-book-open"></i> Les Misérables - Victor Hugo</li>
+                <li class="list-item animate__animated animate__fadeIn animate-delay-5"><i class="fas fa-book-open"></i> Harry Potter - J.K. Rowling</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-5 animate__animated animate__fadeIn animate__delay-3s">
+      <h2 class="section-title">
+        <i class="fas fa-camera-retro"></i>
+        <span data-fr="Galerie d'Inspiration" data-en="Inspiration Gallery">Galerie d'Inspiration</span>
+      </h2>
+      <div class="row g-3">
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 alt="Nature" class="img-fluid">
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 alt="Musique" class="img-fluid">
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 alt="Lecture" class="img-fluid">
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1534972195531-d756b9bfa9f2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 alt="Art" class="img-fluid">
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 alt="Voyage" class="img-fluid">
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 alt="Fleurs" class="img-fluid">
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 alt="Sport" class="img-fluid">
+          </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="gallery-item">
+            <img src="https://images.unsplash.com/photo-1493612276216-ee3925520721?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" 
+                 alt="Technologie" class="img-fluid">
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="footer">
+    <div class="container text-center">
+      <div class="d-flex justify-content-center gap-4 mb-3">
+        <a href="#" class="text-decoration-none text-dark fs-4"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="text-decoration-none text-dark fs-4"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="text-decoration-none text-dark fs-4"><i class="fab fa-spotify"></i></a>
+        <a href="#" class="text-decoration-none text-dark fs-4"><i class="fab fa-goodreads"></i></a>
+      </div>
+      <p class="mb-0" data-fr="© 2023 Mon Univers Personnel. Tous droits réservés."
+         data-en="© 2023 My Personal Universe. All rights reserved.">
+        © 2023 Mon Univers Personnel. Tous droits réservés.
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Variables pour le lecteur audio
+    const audioPlayer = document.getElementById('audioPlayer');
+    const progress = document.getElementById('progress');
+    const progressContainer = document.getElementById('progressContainer');
+    const currentTimeElement = document.getElementById('currentTime');
+    const durationElement = document.getElementById('duration');
+    const playPauseIcon = document.getElementById('playPauseIcon');
+    const volumeIcon = document.getElementById('volumeIcon');
+    const currentSongTitle = document.getElementById('currentSongTitle');
+    const currentSongArtist = document.getElementById('currentSongArtist');
+    const songItems = document.querySelectorAll('.song-item');
+    
+    let isPlaying = false;
+    let currentSongIndex = 0;
+    
+    // Liste des chansons (remplacez par vos propres fichiers audio)
+    const songs = [
+      {
+        title: "Imagine",
+        artist: "John Lennon",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+        duration: "3:04"
+      },
+      {
+        title: "Bohemian Rhapsody",
+        artist: "Queen",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+        duration: "5:55"
+      },
+      {
+        title: "Shallow",
+        artist: "Lady Gaga, Bradley Cooper",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+        duration: "3:37"
+      },
+      {
+        title: "Someone Like You",
+        artist: "Adele",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+        duration: "4:45"
+      },
+      {
+        title: "Perfect",
+        artist: "Ed Sheeran",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+        duration: "4:23"
+      }
+    ];
+    
+    // Fonctions pour le lecteur audio
+    function togglePlay() {
+      if (isPlaying) {
+        pauseSong();
+      } else {
+        playSong(currentSongIndex);
+      }
+    }
+    
+    function playSong(index) {
+      currentSongIndex = index;
+      const song = songs[index];
+      
+      audioPlayer.src = song.src;
+      audioPlayer.play();
+      
+      currentSongTitle.textContent = song.title;
+      currentSongArtist.textContent = song.artist;
+      durationElement.textContent = song.duration;
+      
+      isPlaying = true;
+      playPauseIcon.classList.remove('fa-play');
+      playPauseIcon.classList.add('fa-pause');
+      
+      // Mettre à jour l'élément actif dans la liste
+      songItems.forEach(item => item.classList.remove('active'));
+      songItems[index].classList.add('active');
+    }
+    
+    function pauseSong() {
+      audioPlayer.pause();
+      isPlaying = false;
+      playPauseIcon.classList.remove('fa-pause');
+      playPauseIcon.classList.add('fa-play');
+    }
+    
+    function nextSong() {
+      currentSongIndex = (currentSongIndex + 1) % songs.length;
+      playSong(currentSongIndex);
+    }
+    
+    function prevSong() {
+      currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+      playSong(currentSongIndex);
+    }
+    
+    function toggleMute() {
+      audioPlayer.muted = !audioPlayer.muted;
+      if (audioPlayer.muted) {
+        volumeIcon.classList.remove('fa-volume-up');
+        volumeIcon.classList.add('fa-volume-mute');
+      } else {
+        volumeIcon.classList.remove('fa-volume-mute');
+        volumeIcon.classList.add('fa-volume-up');
+      }
+    }
+    
+    function setVolume(volume) {
+      audioPlayer.volume = volume;
+      if (volume == 0) {
+        volumeIcon.classList.remove('fa-volume-up');
+        volumeIcon.classList.add('fa-volume-mute');
+      } else {
+        volumeIcon.classList.remove('fa-volume-mute');
+        volumeIcon.classList.add('fa-volume-up');
+      }
+    }
+    
+    // Mettre à jour la barre de progression
+    audioPlayer.addEventListener('timeupdate', updateProgress);
+    
+    function updateProgress(e) {
+      const { duration, currentTime } = e.srcElement;
+      const progressPercent = (currentTime / duration) * 100;
+      progress.style.width = `${progressPercent}%`;
+      
+      // Mettre à jour le temps affiché
+      currentTimeElement.textContent = formatTime(currentTime);
+    }
+    
+    // Cliquer sur la barre de progression pour changer la position
+    progressContainer.addEventListener('click', setProgress);
+    
+    function setProgress(e) {
+      const width = this.clientWidth;
+      const clickX = e.offsetX;
+      const duration = audioPlayer.duration;
+      audioPlayer.currentTime = (clickX / width) * duration;
+    }
+    
+    // Formatage du temps (mm:ss)
+    function formatTime(seconds) {
+      const minutes = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${minutes}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+    
+    // Quand la chanson se termine, passer à la suivante
+    audioPlayer.addEventListener('ended', nextSong);
+    
+    // Initialiser le volume
+    audioPlayer.volume = 0.7;
+    
+    // Fonctions existantes
+    function filterLists() {
+      const input = document.getElementById("searchInput").value.toLowerCase();
+      const items = document.querySelectorAll(".list-item, .song-item");
+      
+      items.forEach(item => {
+        const text = item.innerText.toLowerCase();
+        if (text.includes(input)) {
+          item.style.display = "flex";
+          item.classList.add("animate__fadeIn");
+        } else {
+          item.style.display = "none";
+        }
+      });
+    }
+
+    let isEnglish = false;
+    function toggleLang() {
+      isEnglish = !isEnglish;
+      document.getElementById("langText").innerText = isEnglish ? "FR" : "EN";
+      
+      const elements = document.querySelectorAll("[data-fr]");
+      elements.forEach(el => {
+        if (el.tagName === "INPUT" && el.placeholder) {
+          el.placeholder = isEnglish ? "Search in my content..." : "Rechercher dans mes contenus...";
+        } else {
+          el.innerText = isEnglish ? el.dataset.en : el.dataset.fr;
+        }
+      });
+    }
+
+    // Animation on scroll
+    document.addEventListener("DOMContentLoaded", function() {
+      const animateElements = document.querySelectorAll(".animate__animated");
+      
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add(entry.target.dataset.animate);
+            observer.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.1
+      });
+
+      animateElements.forEach(el => {
+        observer.observe(el);
+      });
+    });
+  </script>
+</body>
+</html>
