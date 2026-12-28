@@ -62,8 +62,8 @@ export const PROFILE = {
   },
   githubUrl: 'https://github.com/nwrs118',
   githubHandle: '@nwrs118',
-  avatarPath: '/assets/aistudio/pro-picture_f9be97b2.jpg',
-  cvPath: '/assets/aistudio/boukarayanawress_cv_28fc10d9.pdf',
+  avatarPath: `${import.meta.env.BASE_URL}assets/aistudio/pro-picture_f9be97b2.jpg`,
+  cvPath: `${import.meta.env.BASE_URL}assets/aistudio/boukarayanawress_cv_28fc10d9.pdf`,
   cvFileName: 'Nawress_Boukaraya_CV.pdf',
 };
 
