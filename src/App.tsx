@@ -39,6 +39,7 @@ import { ThreeSystemsScene } from './components/ThreeSystemsScene';
 import { SkillsRadarChart } from './components/SkillsRadarChart';
 import { InteractiveIdentityCard } from './components/InteractiveIdentityCard';
 import { CvModal } from './components/CvModal';
+import { ScrollReveal } from './components/ScrollReveal';
 
 const CATEGORY_LABELS: Record<ProjectCategory, LocalizedText> = {
   all: { fr: 'Tous', en: 'All', ar: 'الكل' },
@@ -363,7 +364,7 @@ export default function App() {
         <section className="mx-auto max-w-6xl px-6 pb-16 pt-12 lg:pb-24 lg:pt-20">
           <div className="grid items-stretch gap-12 lg:grid-cols-12">
             {/* Left Editorial Intro */}
-            <div className="flex flex-col justify-center gap-8 lg:col-span-7">
+            <ScrollReveal className="flex flex-col justify-center gap-8 lg:col-span-7">
               <div className="space-y-6">
                 <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
                   {PROFILE.fullName} · {PROFILE.location[lang]} ·{' '}
@@ -434,12 +435,12 @@ export default function App() {
                   </button>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Right Interactive 3D Identity Card */}
-            <div className="lg:col-span-5">
+            <ScrollReveal delay={140} className="lg:col-span-5">
               <InteractiveIdentityCard lang={lang} />
-            </div>
+            </ScrollReveal>
           </div>
 
           {/* 4-Column Summary Strip */}
@@ -466,15 +467,15 @@ export default function App() {
                 value: '07',
                 label: tr(lang, 'Certifications & formations', 'Certifications & Training', 'شهادات وتكوينات'),
               },
-            ].map((stat) => (
-              <div key={stat.label}>
+            ].map((stat, idx) => (
+              <ScrollReveal key={stat.label} delay={idx * 80}>
                 <div className="font-mono-tabular text-2xl font-bold text-zinc-950 sm:text-3xl dark:text-zinc-50">
                   {stat.value}
                 </div>
                 <div className="mt-1 text-xs leading-snug text-zinc-600 sm:text-sm dark:text-zinc-400">
                   {stat.label}
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </section>
@@ -498,11 +499,13 @@ export default function App() {
         </div>
 
         {/* Interactive Three.js 3D Systems Architecture */}
-        <ThreeSystemsScene lang={lang} />
+        <ScrollReveal>
+          <ThreeSystemsScene lang={lang} />
+        </ScrollReveal>
 
         {/* Projects Bento Grid */}
         <section id="projets" className="mx-auto max-w-6xl px-6 py-24">
-          <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <ScrollReveal className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-600 dark:text-orange-400">
                 {tr(lang, 'Laboratoire & Réalisations', 'Selected Works', 'الأعمال والمشاريع')}
@@ -529,7 +532,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Search Bar above Bento Grid */}
           <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -587,61 +590,62 @@ export default function App() {
                 const spanWide =
                   filter === 'all' && !normalizedQuery && (idx === 0 || idx === 3 || idx === 4);
                 return (
-                  <article
+                  <ScrollReveal
                     key={project.id}
-                    className={`uiverse-card group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-orange-500/50 ${
-                      spanWide ? 'lg:col-span-2' : 'lg:col-span-1'
-                    }`}
+                    delay={(idx % 3) * 90}
+                    className={spanWide ? 'lg:col-span-2' : 'lg:col-span-1'}
                   >
-                    <div className="h-52 w-full overflow-hidden border-b border-slate-200/80 dark:border-zinc-800">
-                      <ProjectThumbnail id={project.id} />
-                    </div>
-
-                    <div className="flex flex-1 flex-col justify-between p-6">
-                      <div>
-                        <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
-                          {CATEGORY_LABELS[project.category][lang]} · {project.stack.slice(0, 2).join(' · ')} ·{' '}
-                          {project.year}
-                        </p>
-                        <h3 className="font-display mt-2 text-xl font-bold text-slate-900 dark:text-zinc-50">
-                          {project.title[lang]}
-                        </h3>
-                        <p className="mt-1 text-sm font-medium text-slate-600 dark:text-orange-400">
-                          {project.subtitle[lang]}
-                        </p>
-                        <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-                          {project.description[lang]}
-                        </p>
+                    <article className="uiverse-card group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-orange-500/50">
+                      <div className="h-52 w-full overflow-hidden border-b border-slate-200/80 dark:border-zinc-800">
+                        <ProjectThumbnail id={project.id} />
                       </div>
 
-                      <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-zinc-800/80">
-                        <span className="font-mono-tabular text-xs text-slate-500 dark:text-zinc-500">
-                          {project.stack.join(' / ')}
-                        </span>
-                        {project.githubUrl ? (
-                          <a
-                            href={project.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-500 hover:text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-orange-400"
-                          >
-                            <Github className="h-3.5 w-3.5" />
-                            {project.actionLabel[lang]}
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </a>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => project.sandboxId && setActiveSandbox(project.sandboxId)}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-500 hover:text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-orange-400"
-                          >
-                            <Play className="h-3.5 w-3.5" />
-                            {project.actionLabel[lang]}
-                          </button>
-                        )}
+                      <div className="flex flex-1 flex-col justify-between p-6">
+                        <div>
+                          <p className="text-xs font-medium text-slate-500 dark:text-zinc-400">
+                            {CATEGORY_LABELS[project.category][lang]} · {project.stack.slice(0, 2).join(' · ')} ·{' '}
+                            {project.year}
+                          </p>
+                          <h3 className="font-display mt-2 text-xl font-bold text-slate-900 dark:text-zinc-50">
+                            {project.title[lang]}
+                          </h3>
+                          <p className="mt-1 text-sm font-medium text-slate-600 dark:text-orange-400">
+                            {project.subtitle[lang]}
+                          </p>
+                          <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                            {project.description[lang]}
+                          </p>
+                        </div>
+
+                        <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-zinc-800/80">
+                          <span className="font-mono-tabular text-xs text-slate-500 dark:text-zinc-500">
+                            {project.stack.join(' / ')}
+                          </span>
+                          {project.githubUrl ? (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-500 hover:text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-orange-400"
+                            >
+                              <Github className="h-3.5 w-3.5" />
+                              {project.actionLabel[lang]}
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </a>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => project.sandboxId && setActiveSandbox(project.sandboxId)}
+                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-500 hover:text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-orange-400"
+                            >
+                              <Play className="h-3.5 w-3.5" />
+                              {project.actionLabel[lang]}
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </article>
+                    </article>
+                  </ScrollReveal>
                 );
               })}
             </div>
@@ -684,7 +688,7 @@ export default function App() {
           className="border-t border-slate-200 bg-slate-100/75 py-24 dark:border-zinc-800 dark:bg-zinc-900/30"
         >
           <div className="mx-auto max-w-6xl px-6">
-            <div className="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <ScrollReveal className="mb-14 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-600 dark:text-orange-400">
                   {tr(lang, 'Parcours & Stages', 'Experience & Education', 'المسار والخبرات')}
@@ -701,12 +705,13 @@ export default function App() {
                 <FileText className="h-3.5 w-3.5 text-orange-500" />
                 {tr(lang, 'Consulter le CV complet', 'Open Full Resume', 'فتح السيرة الذاتية كاملة')}
               </button>
-            </div>
+            </ScrollReveal>
 
             <div className="divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
-              {EXPERIENCES.map((exp) => (
-                <div
+              {EXPERIENCES.map((exp, idx) => (
+                <ScrollReveal
                   key={`${exp.organization}-${exp.period.fr}`}
+                  delay={idx * 80}
                   className="grid gap-4 py-8 md:grid-cols-12 md:gap-8"
                 >
                   <div className="md:col-span-4">
@@ -728,7 +733,7 @@ export default function App() {
                       ))}
                     </ul>
                   </div>
-                </div>
+                </ScrollReveal>
               ))}
             </div>
           </div>
@@ -736,51 +741,52 @@ export default function App() {
 
         {/* Skills & Spoken Languages */}
         <section id="competences" className="mx-auto max-w-6xl px-6 py-24">
-          <div className="mb-14">
+          <ScrollReveal className="mb-14">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-600 dark:text-orange-400">
               {tr(lang, 'Savoir-faire Technique', 'Capabilities', 'القدرات التقنية')}
             </p>
             <h2 className="font-display mt-2 text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50">
               {tr(lang, 'Compétences & Langues', 'Skills & Languages', 'المهارات واللغات')}
             </h2>
-          </div>
+          </ScrollReveal>
 
-          <SkillsRadarChart lang={lang} dark={dark} />
+          <ScrollReveal delay={80}>
+            <SkillsRadarChart lang={lang} dark={dark} />
+          </ScrollReveal>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            {SKILL_GROUPS.map((group) => (
-              <div
-                key={group.title.fr}
-                className="uiverse-card rounded-2xl border border-zinc-200 bg-white p-7 dark:border-zinc-800 dark:bg-zinc-950"
-              >
-                <h3 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50">
-                  {group.title[lang]}
-                </h3>
-                <div className="mt-6 space-y-5">
-                  {group.items.map((skill) => (
-                    <div key={skill.name.fr} className="space-y-2">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium text-zinc-800 dark:text-zinc-200">
-                          {skill.name[lang]}
-                        </span>
-                        <span className="font-mono-tabular text-xs text-zinc-500">
-                          {skill.level}%
-                        </span>
+            {SKILL_GROUPS.map((group, idx) => (
+              <ScrollReveal key={group.title.fr} delay={idx * 100} className="h-full">
+                <div className="uiverse-card h-full rounded-2xl border border-zinc-200 bg-white p-7 dark:border-zinc-800 dark:bg-zinc-950">
+                  <h3 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50">
+                    {group.title[lang]}
+                  </h3>
+                  <div className="mt-6 space-y-5">
+                    {group.items.map((skill) => (
+                      <div key={skill.name.fr} className="space-y-2">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                            {skill.name[lang]}
+                          </span>
+                          <span className="font-mono-tabular text-xs text-zinc-500">
+                            {skill.level}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                          <div
+                            style={{ width: `${skill.level}%` }}
+                            className="h-full rounded-full bg-orange-400"
+                          />
+                        </div>
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                        <div
-                          style={{ width: `${skill.level}%` }}
-                          className="h-full rounded-full bg-orange-400"
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
 
-          <div className="mt-8">
+          <ScrollReveal delay={100} className="mt-8">
             {/* Spoken Languages */}
             <div className="rounded-2xl border border-slate-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_18px_-10px_rgba(15,23,42,0.09)] dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-none">
               <div className="mb-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
@@ -798,13 +804,13 @@ export default function App() {
                 ))}
               </div>
             </div>
-          </div>
+          </ScrollReveal>
         </section>
 
         {/* Contact Section */}
         <section id="contact" className="mx-auto max-w-6xl px-6 py-24">
           <div className="grid gap-12 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-5">
+            <ScrollReveal className="space-y-6 lg:col-span-5">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-600 dark:text-orange-400">
                   {tr(lang, 'Contact', 'Contact', 'التواصل')}
@@ -852,9 +858,9 @@ export default function App() {
                   <span>{PROFILE.location[lang]}</span>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
-            <div className="lg:col-span-7">
+            <ScrollReveal delay={120} className="lg:col-span-7">
               <form
                 onSubmit={handleContactSubmit}
                 className="space-y-5 rounded-2xl border border-slate-200/80 bg-white p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_18px_-10px_rgba(15,23,42,0.09)] sm:p-8 dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-none"
@@ -964,7 +970,7 @@ export default function App() {
                   </button>
                 </div>
               </form>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
       </main>

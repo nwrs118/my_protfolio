@@ -230,12 +230,33 @@
     0 0 38px rgba(234, 88, 12, 0.55);
 }
 
+/* 6. Simple staggered scroll reveal */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-marquee {
     animation: none;
+  }
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
   .uiverse-btn-primary::before,
   .uiverse-btn-github::after,
@@ -247,6 +268,11 @@
 
 /* Clean A4 PDF print layout for the interactive CV modal */
 @media print {
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
   @page {
     size: A4 portrait;
     margin: 0;
