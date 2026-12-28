@@ -362,9 +362,9 @@ export default function App() {
       <main id="top">
         {/* Hero Split + 4-Column Proof Strip */}
         <section className="mx-auto max-w-6xl px-6 pb-16 pt-12 lg:pb-24 lg:pt-20">
-          <div className="grid items-stretch gap-12 lg:grid-cols-12">
+          <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
             {/* Left Editorial Intro */}
-            <ScrollReveal className="flex flex-col justify-center gap-8 lg:col-span-7">
+            <ScrollReveal className="flex flex-col justify-center gap-8 lg:col-span-6">
               <div className="space-y-6">
                 <p className="text-xs font-medium uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
                   {PROFILE.fullName} · {PROFILE.location[lang]} ·{' '}
@@ -438,7 +438,7 @@ export default function App() {
             </ScrollReveal>
 
             {/* Right Interactive 3D Identity Card */}
-            <ScrollReveal delay={140} className="lg:col-span-5">
+            <ScrollReveal delay={140} className="lg:col-span-6">
               <InteractiveIdentityCard lang={lang} />
             </ScrollReveal>
           </div>
@@ -982,9 +982,9 @@ export default function App() {
             © 2026 Neurova Space ·{' '}
             {tr(
               lang,
-              'Créé par boukrayanaouras',
-              'Created by boukrayanaouras',
-              'من إنشاء boukrayanaouras'
+              'Créé par Boukrayaa Naouras',
+              'Created by Boukrayaa Naouras',
+              'من إنشاء Boukrayaa Naouras'
             )}
           </span>
           <div className="flex items-center gap-5">
