@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   FileText,
   Github,
+  Globe,
   Languages,
   Mail,
   MapPin,
@@ -40,6 +41,7 @@ import { SkillsRadarChart } from './components/SkillsRadarChart';
 import { InteractiveIdentityCard } from './components/InteractiveIdentityCard';
 import { CvModal } from './components/CvModal';
 import { ScrollReveal } from './components/ScrollReveal';
+import { CustomCursor } from './components/CustomCursor';
 
 const CATEGORY_LABELS: Record<ProjectCategory, LocalizedText> = {
   all: { fr: 'Tous', en: 'All', ar: 'الكل' },
@@ -216,6 +218,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 antialiased transition-colors duration-200 dark:bg-[#09090B] dark:text-zinc-100">
+      <CustomCursor />
       {/* Strict 3-Zone Top Bar */}
       <header className="sticky top-0 z-40 border-b border-slate-200/85 bg-[#F8FAFC]/90 backdrop-blur-md dark:border-zinc-800/80 dark:bg-[#09090B]/90">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6 lg:gap-8">
@@ -617,31 +620,65 @@ export default function App() {
                           </p>
                         </div>
 
-                        <div className="mt-6 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-zinc-800/80">
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-zinc-800/80">
                           <span className="font-mono-tabular text-xs text-slate-500 dark:text-zinc-500">
                             {project.stack.join(' / ')}
                           </span>
-                          {project.githubUrl ? (
-                            <a
-                              href={project.githubUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-500 hover:text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-orange-400"
-                            >
-                              <Github className="h-3.5 w-3.5" />
-                              {project.actionLabel[lang]}
-                              <ArrowUpRight className="h-3.5 w-3.5" />
-                            </a>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => project.sandboxId && setActiveSandbox(project.sandboxId)}
-                              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-500 hover:text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-orange-400"
-                            >
-                              <Play className="h-3.5 w-3.5" />
-                              {project.actionLabel[lang]}
-                            </button>
-                          )}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {project.liveUrl ? (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-orange-400 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-orange-300"
+                              >
+                                <Globe className="h-3.5 w-3.5" />
+                                {project.liveLabel
+                                  ? project.liveLabel[lang]
+                                  : tr(lang, 'Voir le site', 'Live Site', 'معاينة الموقع')}
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </a>
+                            ) : project.livePending ? (
+                              <button
+                                type="button"
+                                disabled
+                                aria-disabled="true"
+                                title={tr(
+                                  lang,
+                                  'Site en cours de développement',
+                                  'Site currently in progress',
+                                  'الموقع قيد التطوير حالياً'
+                                )}
+                                className="inline-flex shrink-0 cursor-not-allowed items-center gap-1.5 rounded-lg border border-orange-400/50 bg-orange-400/15 px-3.5 py-2 text-xs font-semibold text-orange-700 dark:border-orange-400/40 dark:bg-orange-400/10 dark:text-orange-300"
+                              >
+                                <Globe className="h-3.5 w-3.5" />
+                                {project.liveLabel
+                                  ? project.liveLabel[lang]
+                                  : tr(lang, 'Bientôt en ligne', 'Coming Soon', 'قريباً')}
+                              </button>
+                            ) : null}
+                            {project.githubUrl ? (
+                              <a
+                                href={project.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-500 hover:text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-orange-400"
+                              >
+                                <Github className="h-3.5 w-3.5" />
+                                {project.actionLabel[lang]}
+                                <ArrowUpRight className="h-3.5 w-3.5" />
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => project.sandboxId && setActiveSandbox(project.sandboxId)}
+                                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-500 hover:text-white dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-orange-400"
+                              >
+                                <Play className="h-3.5 w-3.5" />
+                                {project.actionLabel[lang]}
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </article>

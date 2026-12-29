@@ -246,6 +246,91 @@
   will-change: auto;
 }
 
+/* 7. Custom orange cursor (desktop fine pointer only) */
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active body,
+  html.custom-cursor-active a,
+  html.custom-cursor-active button,
+  html.custom-cursor-active [role="button"],
+  html.custom-cursor-active [role="link"] {
+    cursor: none !important;
+  }
+
+  html.custom-cursor-active input[type="text"],
+  html.custom-cursor-active input[type="email"],
+  html.custom-cursor-active input[type="search"],
+  html.custom-cursor-active textarea {
+    cursor: text !important;
+  }
+}
+
+.custom-cursor-dot,
+.custom-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 9999px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.custom-cursor-dot {
+  width: 7px;
+  height: 7px;
+  background-color: #ea580c;
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+  transition: opacity 0.18s ease, width 0.18s ease, height 0.18s ease, background-color 0.18s ease;
+}
+
+.dark .custom-cursor-dot {
+  background-color: #fb923c;
+  box-shadow: 0 0 12px rgba(251, 146, 60, 0.8);
+}
+
+.custom-cursor-dot.is-hovering {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-cursor-dot.is-pressed {
+  width: 10px;
+  height: 10px;
+}
+
+.custom-cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgba(234, 88, 12, 0.65);
+  background-color: rgba(249, 115, 22, 0.06);
+  transition:
+    opacity 0.2s ease,
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.dark .custom-cursor-ring {
+  border-color: rgba(251, 146, 60, 0.72);
+  background-color: rgba(251, 146, 60, 0.08);
+}
+
+.custom-cursor-ring.is-hovering {
+  width: 52px;
+  height: 52px;
+  border-color: #f97316;
+  background-color: rgba(249, 115, 22, 0.14);
+}
+
+.custom-cursor-ring.is-pressed {
+  width: 26px;
+  height: 26px;
+  background-color: rgba(249, 115, 22, 0.22);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

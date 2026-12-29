@@ -28,6 +28,9 @@ export interface ProjectItem {
   id: ProjectThumbnailId;
   sandboxId?: SandboxId;
   githubUrl?: string;
+  liveUrl?: string;
+  liveLabel?: LocalizedText;
+  livePending?: boolean;
   category: Exclude<ProjectCategory, 'all'>;
   featured?: boolean;
   year: string;
@@ -71,6 +74,8 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'atmosphere',
     githubUrl: 'https://github.com/nwrs118/atmosphere.',
+    liveUrl: 'https://nwrs118.github.io/atmosphere./#etapes',
+    liveLabel: { fr: 'Voir le site', en: 'Live Site', ar: 'معاينة الموقع' },
     category: 'github',
     featured: true,
     year: '2026',
@@ -111,6 +116,8 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'evernote-ai',
     githubUrl: 'https://github.com/nwrs118/evernote-ai',
+    livePending: true,
+    liveLabel: { fr: 'Bientôt en ligne', en: 'Coming Soon', ar: 'قريباً' },
     category: 'github',
     year: '2026',
     title: { fr: 'evernote-ai', en: 'evernote-ai', ar: 'evernote-ai' },
@@ -150,6 +157,8 @@ export const PROJECTS: ProjectItem[] = [
   {
     id: 'airay-app',
     githubUrl: 'https://github.com/nwrs118/Airay_app_by_NeurovaSpace',
+    livePending: true,
+    liveLabel: { fr: 'Bientôt en ligne', en: 'Coming Soon', ar: 'قريباً' },
     category: 'github',
     featured: true,
     year: '2026',
